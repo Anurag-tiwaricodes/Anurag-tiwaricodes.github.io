@@ -102,7 +102,7 @@
           tipY: 0,
           vx: 0,
           vy: 0,
-          thickness: 6.5 + (i % 3) * 1.8,
+          thickness: 4.8 + (i % 3) * 1.4,
           wobblePhase: i * 1.37,
           snapped: false,
         });
@@ -126,9 +126,16 @@
       this.io = new IntersectionObserver(
         entries => {
           this.isVisible = entries[0].isIntersecting;
-          if (!this.isVisible && this.rafId) {
-            cancelAnimationFrame(this.rafId);
-            this.rafId = null;
+          if (!this.isVisible) {
+            this.pointer.inside = false;
+            this.pointer.latched = false;
+            if (this.rafId) {
+              cancelAnimationFrame(this.rafId);
+              this.rafId = null;
+            }
+          } else {
+            this._measure();
+            this._ensureLoop();
           }
         },
         { threshold: 0.05 }
@@ -183,6 +190,12 @@
       };
 
       this._onResize = () => this._measure();
+      this._onScroll = () => {
+        if (this.pointer.inside) {
+          this.pointer.inside = false;
+          this.pointer.latched = false;
+        }
+      };
 
       this._onClick = e => {
         if (typeof this.config.onClick === 'function') {
@@ -192,6 +205,7 @@
       };
 
       window.addEventListener('pointermove', this._onWindowMove, { passive: true });
+      window.addEventListener('scroll', this._onScroll, { passive: true });
       this.hitZone.addEventListener('pointerenter', () => this._measure(), { passive: true });
       document.addEventListener('pointerleave', this._onLeave);
       this.btn.addEventListener('click', this._onClick);
@@ -227,7 +241,14 @@
       const px = cx + Math.cos(angle) * rx;
       const py = cy + Math.sin(angle) * ry;
       const edge = this._closestPointOnPill(px, py);
-      return { x: edge.x, y: edge.y, nx: edge.nx, ny: edge.ny };
+      const seatDepth = Math.min(10, Math.max(4, r * 0.44));
+      return {
+        x: edge.x - edge.nx * seatDepth,
+        y: edge.y - edge.ny * seatDepth,
+        nx: edge.nx,
+        ny: edge.ny,
+        seatDepth,
+      };
     }
 
     _ensureLoop() {
@@ -261,8 +282,8 @@
 
       // Draw dark viscous symbiote tendrils
       ctx.fillStyle = '#07080d';
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
-      ctx.lineWidth = 0.9;
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+      ctx.lineWidth = 0.8;
 
       for (let i = 0; i < this.tendrils.length; i++) {
         const td = this.tendrils[i];
@@ -270,15 +291,23 @@
         const dxToCursor = this.pointer.x - anchor.x;
         const dyToCursor = this.pointer.y - anchor.y;
         const dist = Math.hypot(dxToCursor, dyToCursor);
+        const dot = (dxToCursor * anchor.nx + dyToCursor * anchor.ny) / Math.max(1, dist);
 
         let targetX = anchor.x;
         let targetY = anchor.y;
 
-        if (canLatch && dist < this.config.snapDistance + 42) {
+        if (canLatch && closest.distOutside > 1 && dist < this.config.snapDistance + 42 && dot > 0.14) {
           const pull = Math.max(0.28, 1 - dist / (this.config.snapDistance + 48));
-          const wobble = Math.sin(t * 7 + td.wobblePhase) * 3.5;
-          targetX = anchor.x + dxToCursor * (0.65 + pull * 0.35) + wobble * -anchor.ny;
-          targetY = anchor.y + dyToCursor * (0.65 + pull * 0.35) + wobble * anchor.nx;
+          const wobble = Math.sin(t * 7 + td.wobblePhase) * 3.2;
+          targetX = anchor.x + dxToCursor * (0.68 + pull * 0.32) + wobble * -anchor.ny;
+          targetY = anchor.y + dyToCursor * (0.68 + pull * 0.32) + wobble * anchor.nx;
+        } else if (canLatch && closest.distOutside <= 1) {
+          const edgeProximity = Math.max(0, 1 - dist / Math.max(36, this.btnBox.w * 0.45));
+          if (edgeProximity > 0.25) {
+            const reachOut = anchor.seatDepth + 9 + edgeProximity * 10 + Math.sin(t * 6 + td.wobblePhase) * 2.5;
+            targetX = anchor.x + anchor.nx * reachOut;
+            targetY = anchor.y + anchor.ny * reachOut;
+          }
         }
 
         if (!td.tipX && !td.tipY) {
@@ -296,7 +325,7 @@
         const reach = Math.hypot(td.tipX - anchor.x, td.tipY - anchor.y);
         totalMotion += reach + Math.abs(td.vx) + Math.abs(td.vy);
 
-        if (reach > 2.2) {
+        if (reach > anchor.seatDepth + 1.5) {
           const dirX = (td.tipX - anchor.x) / reach;
           const dirY = (td.tipY - anchor.y) / reach;
           const perpX = -dirY;
@@ -365,6 +394,7 @@
       if (this.rafId) cancelAnimationFrame(this.rafId);
       if (this.io) this.io.disconnect();
       window.removeEventListener('pointermove', this._onWindowMove);
+      window.removeEventListener('scroll', this._onScroll);
       document.removeEventListener('pointerleave', this._onLeave);
       this.btn.removeEventListener('click', this._onClick);
       window.removeEventListener('resize', this._onResize);
