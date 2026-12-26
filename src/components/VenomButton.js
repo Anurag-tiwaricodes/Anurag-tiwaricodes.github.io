@@ -50,7 +50,9 @@
 
       this.hitZone = document.createElement('div');
       this.hitZone.className = 'venom-hit';
-      this.hitZone.style.inset = `-${m}px`;
+      // Keep direct hit-zone tight so neighboring buttons/social links are never occluded;
+      // full 54px proximity reach is handled passively via window pointer tracking.
+      this.hitZone.style.inset = '-14px -18px';
       this.hitZone.style.setProperty('cursor', 'default', 'important');
 
       this.canvas = document.createElement('canvas');
@@ -156,13 +158,23 @@
     }
 
     _bindEvents() {
-      this._onMove = e => {
-        if (this.reducedMotion) return;
+      this._onWindowMove = e => {
+        if (this.reducedMotion || !this.isVisible) return;
         const rect = this.canvas.getBoundingClientRect();
-        this.pointer.x = e.clientX - rect.left;
-        this.pointer.y = e.clientY - rect.top;
-        this.pointer.inside = true;
-        this._ensureLoop();
+        if (!rect.width || !rect.height) return;
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        const overSiblingLink = e.target && e.target.closest && e.target.closest('a, button') && !this.zone.contains(e.target);
+
+        if (!overSiblingLink && x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
+          this.pointer.x = x;
+          this.pointer.y = y;
+          this.pointer.inside = true;
+          this._ensureLoop();
+        } else if (this.pointer.inside) {
+          this.pointer.inside = false;
+          this.pointer.latched = false;
+        }
       };
 
       this._onLeave = () => {
@@ -179,10 +191,9 @@
         }
       };
 
-      this.hitZone.addEventListener('pointermove', this._onMove, { passive: true });
-      this.btn.addEventListener('pointermove', this._onMove, { passive: true });
+      window.addEventListener('pointermove', this._onWindowMove, { passive: true });
       this.hitZone.addEventListener('pointerenter', () => this._measure(), { passive: true });
-      this.zone.addEventListener('pointerleave', this._onLeave);
+      document.addEventListener('pointerleave', this._onLeave);
       this.btn.addEventListener('click', this._onClick);
       window.addEventListener('resize', this._onResize, { passive: true });
     }
@@ -353,9 +364,8 @@
     destroy() {
       if (this.rafId) cancelAnimationFrame(this.rafId);
       if (this.io) this.io.disconnect();
-      this.hitZone.removeEventListener('pointermove', this._onMove);
-      this.btn.removeEventListener('pointermove', this._onMove);
-      this.zone.removeEventListener('pointerleave', this._onLeave);
+      window.removeEventListener('pointermove', this._onWindowMove);
+      document.removeEventListener('pointerleave', this._onLeave);
       this.btn.removeEventListener('click', this._onClick);
       window.removeEventListener('resize', this._onResize);
     }
