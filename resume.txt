@@ -6,60 +6,59 @@ linkedin.com/in/anurag-tiwari-2b1913427 | github.com/Anurag-tiwaricodes
 PROFESSIONAL SUMMARY
 Frontend Developer and Computer Science (AI & ML) undergraduate (Class of 2030)
 with strong foundations in HTML5, CSS3, JavaScript (ES6+), responsive UI design,
-and Git/GitHub. Contributed 13+ merged pull requests across 10+ open-source
+and Git/GitHub. Contributed 15 merged pull requests across 11 open-source
 repositories, including flagship tools checkstyle and mitmproxy. Experienced in
-building and shipping live React and Next.js web applications using AI-assisted
-development workflows, and led Team Byteforce to 1st place at Protothon 2026.
+shipping live React and Next.js web applications using AI-assisted workflows,
+and led Team Byteforce to 1st place at Protothon 2026.
 
 TECHNICAL SKILLS
 • Core Frontend: HTML5, CSS3, JavaScript (ES6+), Responsive Design, UI/UX Design,
   DOM Manipulation, Web Accessibility
-• Frontend Ecosystem (Project Experience): React, Next.js, Tailwind CSS, Vite,
-  Vega-Lite, Three.js, KaTeX
-• AI-Assisted Engineering: Prompt Engineering, Claude Code, AI-Assisted
+• Frontend Ecosystem (Project Experience): React (v18/v19), Next.js 14, Tailwind
+  CSS (v3/v4), Vite, Vega-Lite, Three.js, KaTeX
+• AI-Assisted Engineering: Prompt Engineering, Claude Code (101), AI-Assisted
   Development Workflows, Gemini API, Groq API
-• Developer Tools & Workflow: Git, GitHub, Pull Request Reviews, Vercel, VS Code,
-  REST API Integration
+• Developer Tools & Workflow: Git, GitHub (15 Merged PRs), Pull Request Reviews,
+  Vercel, VS Code, REST API Integration
 
 EXPERIENCE
 Open-Source Software Contributor | Independent (GitHub)         2025 – Present
-13+ Merged Pull Requests across 10+ Repositories | Remote
-• Resolved regression test concatenation issues in checkstyle and fixed relative
-  flow-dump URLs in mitmproxy (mitmweb FileMenu), passing maintainer code reviews.
-• Hardened Google OAuth callback checks with verified-email enforcement,
-  implemented CSV-injection formula guards, and aligned UTC export bucketing
-  across web repositories.
-• Expanded Razorpay webhook ordering and idempotency test coverage, improved
-  auth router rollback safety, and validated scheduler date edge cases.
+15 Merged Pull Requests across 11 Repositories | Remote
+• Merged 2 upstream fixes in flagship tools checkstyle (#23537) and mitmproxy
+  (#8694), resolving regression test concatenations and mitmweb relative
+  flow-dump URLs.
+• Hardened Google OAuth verified-email checks (#905), added CSV-injection formula
+  guards (#66), and aligned hourly UTC export bucketing across 3 repositories.
+• Landed 5 router validation & error-handling PRs (#1896–#1935) in
+  AI-dev-assistant alongside Razorpay webhook idempotency tests (#66) and
+  scheduler checks (#7).
 • Earned 4 Level-2 recognitions in Winter of Code Science (WoCS) across
-  LeadOrbit, DineOS, Smart-Link-Intelligence, and gitcompare for reviewed
-  multi-task contributions.
+  LeadOrbit, DineOS, Smart-Link-Intelligence, and gitcompare, plus 5 onboarding
+  fixes in astra-i (#2).
 
 PROJECTS
 LogLens — Incident Log Analyzer | HTML5, CSS3, JavaScript, Vega-Lite, UI/UX (2026)
 1st Place Winner, Protothon Hackathon (Team Lead & UI/UX, Team Byteforce)
 Live: loglens-byteforce.vercel.app | GitHub: github.com/Anurag-tiwaricodes/LogLens_Protothon
-• Led Team Byteforce to 1st place and designed the end-to-end responsive UI/UX
-  transforming 10,000+ raw log lines into ranked, explained incidents with
-  likely-trigger flags.
-• Built interactive Vega-Lite visualizations and light-mode interface
-  enhancements integrated over the team's FastAPI and Drain log clustering
+• Led Team Byteforce to 1st place at Protothon 2026 and built the responsive
+  UI/UX transforming 10,000+ raw log lines into ranked, explained incidents.
+• Shipped 4 UI/UX upgrades (light mode, custom logo, footer, Team Byteforce
+  branding) and interactive Vega-Lite visualizations over a FastAPI + Drain
   pipeline.
 
-OnCall Memory — AI Incident-Response Web App | React, Tailwind CSS, Vite, AI Workflows (2026)
+OnCall Memory — AI Incident-Response Web App | React 19, Tailwind CSS, Vite, AI Workflows (2026)
 Live: oncall-memory.vercel.app | GitHub: github.com/Anurag-tiwaricodes/oncall-memory
-• Developed an incident-response frontend in React, Vite, and Tailwind CSS that
-  surfaces proven fixes from past outages using Hindsight memory and Groq LLM
-  workflows.
-• Deployed the live web application on Vercel by leveraging AI-assisted
-  development and prompt engineering workflows.
+• Built 7 interactive React 19 and Tailwind CSS UI components (timeline, compare,
+  knowledge, memory panels) surfacing outage fixes via Hindsight and Groq.
+• Deployed 1 live production web app on Vercel (2-part client/server repo) in
+  2026 using structured prompt engineering and AI-assisted coding workflows.
 
-Axiom Engine — Physics Derivation App | Next.js, Tailwind CSS, Three.js, KaTeX, Gemini API (2026)
+Axiom Engine — Physics Derivation App | Next.js 14, Tailwind CSS, Three.js, KaTeX, Gemini API (2026)
 Co-developed with Priya Kumari | GitHub: github.com/Anurag-tiwaricodes/axiom-engine
-• Co-developed a Next.js and Tailwind CSS interface that checks handwritten
-  physics derivations step by step and surfaces targeted hints via Gemini API.
-• Integrated KaTeX mathematical rendering with interactive two-way Three.js
-  visual simulations for real-time feedback.
+• Co-developed a Next.js 14 and Tailwind CSS derivation checker verifying
+  handwritten steps with Gemini API hints across 4 interactive physics presets.
+• Integrated KaTeX mathematical rendering with 2-way Three.js 3D visual
+  simulations and real-time telemetry updates.
 
 ACHIEVEMENTS & CERTIFICATIONS
 • Won 1st Place at Protothon Hackathon (2026) as Team Byteforce Lead for LogLens
@@ -67,8 +66,8 @@ ACHIEVEMENTS & CERTIFICATIONS
 • Directed Team ASTRA as Team Leader at Techashy 2.0 Hackathon, IIT Kottayam
   (2026), building the ASTRA-I video analytics app.
 • Competed in Praxis PM Case Study (IIT Patna x Gradient Learning), DevForge
-  (Yugaantar '26), and Hackday (Unstop, 2026).
-• Completed Claude Code 101 certification from Anthropic covering prompt design,
+  (Yugaantar '26), and Hackday (Unstop, Nov 2026).
+• Completed Anthropic's Claude Code 101 certification covering prompt design,
   optimization, and AI-assisted coding workflows.
 
 EDUCATION

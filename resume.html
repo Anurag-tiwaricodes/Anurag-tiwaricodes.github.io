@@ -7,7 +7,7 @@
   <style>
     @page {
       size: letter;
-      margin: 0.36in 0.48in;
+      margin: 0.34in 0.46in;
     }
 
     * {
@@ -20,8 +20,8 @@
       background: #e9ecf2;
       color: #111827;
       font-family: Arial, Helvetica, sans-serif;
-      font-size: 9.05pt;
-      line-height: 1.32;
+      font-size: 8.95pt;
+      line-height: 1.3;
       hyphens: none;
       -webkit-font-smoothing: antialiased;
     }
@@ -30,7 +30,7 @@
       width: 8.5in;
       min-height: 11in;
       margin: 24px auto;
-      padding: 0.36in 0.48in;
+      padding: 0.34in 0.46in;
       background: #ffffff;
       box-shadow: 0 12px 36px rgba(15, 23, 42, 0.12);
     }
@@ -52,13 +52,13 @@
     /* Header */
     .header {
       text-align: center;
-      margin-bottom: 7px;
-      padding-bottom: 6px;
+      margin-bottom: 6px;
+      padding-bottom: 5px;
       border-bottom: 1.5px solid #0f172a;
     }
 
     .name {
-      font-size: 18pt;
+      font-size: 17.5pt;
       font-weight: 700;
       letter-spacing: 0.3px;
       color: #0f172a;
@@ -67,14 +67,14 @@
 
     .headline {
       margin-top: 2px;
-      font-size: 9.6pt;
+      font-size: 9.5pt;
       font-weight: 700;
       color: #334155;
     }
 
     .contact-line {
       margin-top: 3px;
-      font-size: 8.4pt;
+      font-size: 8.35pt;
       color: #374151;
       white-space: nowrap;
     }
@@ -86,29 +86,29 @@
 
     /* Sections */
     .section {
-      margin-top: 7.5px;
+      margin-top: 7px;
     }
 
     .section-title {
-      font-size: 9.2pt;
+      font-size: 9.1pt;
       font-weight: 700;
       letter-spacing: 0.6px;
       text-transform: uppercase;
       color: #0f172a;
       border-bottom: 1px solid #cbd5e1;
       padding-bottom: 1.5px;
-      margin-bottom: 4px;
+      margin-bottom: 3.5px;
     }
 
     .summary {
-      font-size: 8.95pt;
+      font-size: 8.85pt;
       color: #1f2937;
-      line-height: 1.33;
+      line-height: 1.31;
     }
 
     /* Entries */
     .entry {
-      margin-bottom: 5px;
+      margin-bottom: 4.5px;
     }
 
     .entry:last-child {
@@ -124,7 +124,7 @@
 
     .entry-title {
       font-weight: 700;
-      font-size: 9.1pt;
+      font-size: 9pt;
       color: #0f172a;
     }
 
@@ -135,7 +135,7 @@
     }
 
     .entry-right {
-      font-size: 8.4pt;
+      font-size: 8.3pt;
       font-weight: 600;
       color: #334155;
       white-space: nowrap;
@@ -146,27 +146,37 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      font-size: 8.3pt;
+      font-size: 8.2pt;
       color: #475569;
       margin-top: 1px;
       margin-bottom: 2px;
     }
 
     ul.bullets {
-      list-style-type: disc;
-      padding-left: 14px;
+      list-style: none;
+      padding-left: 0;
       margin-top: 1.5px;
     }
 
     ul.bullets li {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
       margin-bottom: 1.8px;
-      font-size: 8.85pt;
+      font-size: 8.75pt;
       color: #1f2937;
-      line-height: 1.31;
+      line-height: 1.29;
     }
 
     ul.bullets li:last-child {
       margin-bottom: 0;
+    }
+
+    .b-dot {
+      color: #0f172a;
+      font-weight: 700;
+      flex-shrink: 0;
+      line-height: 1.29;
     }
 
     /* Skills */
@@ -176,10 +186,10 @@
     }
 
     .skills-list li {
-      font-size: 8.85pt;
-      margin-bottom: 2px;
+      font-size: 8.75pt;
+      margin-bottom: 1.8px;
       color: #1f2937;
-      line-height: 1.31;
+      line-height: 1.29;
     }
 
     .skills-list li:last-child {
@@ -191,7 +201,6 @@
       font-weight: 700;
     }
 
-    /* Print optimization */
     @media print {
       html, body {
         background: #ffffff;
@@ -235,10 +244,10 @@
       <h2 class="section-title">Professional Summary</h2>
       <p class="summary">
         Frontend Developer and Computer Science (AI &amp; ML) undergraduate (Class of 2030) with strong foundations in
-        HTML5, CSS3, JavaScript (ES6+), responsive UI design, and Git/GitHub. Contributed 13+ merged pull requests
-        across 10+ open-source repositories, including flagship tools <strong>checkstyle</strong> and
-        <strong>mitmproxy</strong>. Experienced in building and shipping live React and Next.js web applications using
-        AI-assisted development workflows, and led Team Byteforce to 1st place at Protothon 2026.
+        HTML5, CSS3, JavaScript (ES6+), responsive UI design, and Git/GitHub. Contributed 15 merged pull requests across
+        11 open-source repositories, including flagship tools <strong>checkstyle</strong> and <strong>mitmproxy</strong>.
+        Experienced in shipping live React and Next.js web applications using AI-assisted workflows, and led Team
+        Byteforce to 1st place at Protothon 2026.
       </p>
     </section>
 
@@ -246,9 +255,9 @@
       <h2 class="section-title">Technical Skills</h2>
       <ul class="skills-list">
         <li><strong>Core Frontend:</strong> HTML5, CSS3, JavaScript (ES6+), Responsive Design, UI/UX Design, DOM Manipulation, Web Accessibility</li>
-        <li><strong>Frontend Ecosystem (Project Experience):</strong> React, Next.js, Tailwind CSS, Vite, Vega-Lite, Three.js, KaTeX</li>
-        <li><strong>AI-Assisted Engineering:</strong> Prompt Engineering, Claude Code, AI-Assisted Development Workflows, Gemini API, Groq API</li>
-        <li><strong>Developer Tools &amp; Workflow:</strong> Git, GitHub, Pull Request Reviews, Vercel, VS Code, REST API Integration</li>
+        <li><strong>Frontend Ecosystem (Project Experience):</strong> React (v18/v19), Next.js 14, Tailwind CSS (v3/v4), Vite, Vega-Lite, Three.js, KaTeX</li>
+        <li><strong>AI-Assisted Engineering:</strong> Prompt Engineering, Claude Code (101), AI-Assisted Development Workflows, Gemini API, Groq API</li>
+        <li><strong>Developer Tools &amp; Workflow:</strong> Git, GitHub (15 Merged PRs), Pull Request Reviews, Vercel, VS Code, REST API Integration</li>
       </ul>
     </section>
 
@@ -262,25 +271,25 @@
           <div class="entry-right">2025 – Present</div>
         </div>
         <div class="entry-subrow">
-          <span>13+ Merged Pull Requests across 10+ Repositories</span>
+          <span>15 Merged Pull Requests across 11 Repositories</span>
           <span>Remote</span>
         </div>
         <ul class="bullets">
           <li>
-            Resolved regression test concatenation issues in <a href="https://github.com/checkstyle/checkstyle">checkstyle</a>
-            and fixed relative flow-dump URLs in <a href="https://github.com/mitmproxy/mitmproxy">mitmproxy</a> (mitmweb FileMenu), passing maintainer code reviews.
+            <span class="b-dot">•</span>
+            <span>Merged 2 upstream fixes in flagship tools <a href="https://github.com/checkstyle/checkstyle">checkstyle</a> (#23537) and <a href="https://github.com/mitmproxy/mitmproxy">mitmproxy</a> (#8694), resolving regression test concatenations and mitmweb relative flow-dump URLs.</span>
           </li>
           <li>
-            Hardened Google OAuth callback checks with verified-email enforcement, implemented CSV-injection formula guards,
-            and aligned UTC export bucketing across web repositories.
+            <span class="b-dot">•</span>
+            <span>Hardened Google OAuth verified-email checks (#905), added CSV-injection formula guards (#66), and aligned hourly UTC export bucketing across 3 repositories.</span>
           </li>
           <li>
-            Expanded Razorpay webhook ordering and idempotency test coverage, improved auth router rollback safety, and
-            validated scheduler date edge cases.
+            <span class="b-dot">•</span>
+            <span>Landed 5 router validation &amp; error-handling PRs (#1896–#1935) in AI-dev-assistant alongside Razorpay webhook idempotency tests (#66) and scheduler checks (#7).</span>
           </li>
           <li>
-            Earned 4 Level-2 recognitions in Winter of Code Science (WoCS) across LeadOrbit, DineOS,
-            <span class="nowrap">Smart-Link-Intelligence</span>, and gitcompare for reviewed multi-task contributions.
+            <span class="b-dot">•</span>
+            <span>Earned 4 Level-2 recognitions in Winter of Code Science (WoCS) across LeadOrbit, DineOS, <span class="nowrap">Smart-Link-Intelligence</span>, and gitcompare, plus 5 onboarding fixes in astra-i (#2).</span>
           </li>
         </ul>
       </div>
@@ -302,12 +311,12 @@
         </div>
         <ul class="bullets">
           <li>
-            Led Team Byteforce to 1st place and designed the end-to-end responsive UI/UX transforming 10,000+ raw log lines
-            into ranked, explained incidents with likely-trigger flags.
+            <span class="b-dot">•</span>
+            <span>Led Team Byteforce to 1st place at Protothon 2026 and built the responsive UI/UX transforming 10,000+ raw log lines into ranked, explained incidents.</span>
           </li>
           <li>
-            Built interactive Vega-Lite visualizations and light-mode interface enhancements integrated over the team's
-            FastAPI and Drain log clustering pipeline.
+            <span class="b-dot">•</span>
+            <span>Shipped 4 UI/UX upgrades (light mode, custom logo, footer, Team Byteforce branding) and interactive Vega-Lite visualizations over a FastAPI + Drain pipeline.</span>
           </li>
         </ul>
       </div>
@@ -315,7 +324,7 @@
       <div class="entry">
         <div class="entry-row">
           <div class="entry-title">
-            OnCall Memory — AI Incident-Response Web App <span class="entry-subtitle">| React, Tailwind CSS, Vite, AI Workflows</span>
+            OnCall Memory — AI Incident-Response Web App <span class="entry-subtitle">| React 19, Tailwind CSS, Vite, AI Workflows</span>
           </div>
           <div class="entry-right">2026</div>
         </div>
@@ -325,11 +334,12 @@
         </div>
         <ul class="bullets">
           <li>
-            Developed an incident-response frontend in React, Vite, and Tailwind CSS that surfaces proven fixes from past
-            outages using Hindsight memory and Groq LLM workflows.
+            <span class="b-dot">•</span>
+            <span>Built 7 interactive React 19 and Tailwind CSS UI components (timeline, compare, knowledge, memory panels) surfacing outage fixes via Hindsight and Groq.</span>
           </li>
           <li>
-            Deployed the live web application on Vercel by leveraging AI-assisted development and prompt engineering workflows.
+            <span class="b-dot">•</span>
+            <span>Deployed 1 live production web app on Vercel (2-part client/server repo) in 2026 using structured prompt engineering and AI-assisted coding workflows.</span>
           </li>
         </ul>
       </div>
@@ -337,7 +347,7 @@
       <div class="entry">
         <div class="entry-row">
           <div class="entry-title">
-            Axiom Engine — Physics Derivation App <span class="entry-subtitle">| Next.js, Tailwind CSS, Three.js, KaTeX, Gemini API</span>
+            Axiom Engine — Physics Derivation App <span class="entry-subtitle">| Next.js 14, Tailwind CSS, Three.js, KaTeX, Gemini API</span>
           </div>
           <div class="entry-right">2026</div>
         </div>
@@ -347,11 +357,12 @@
         </div>
         <ul class="bullets">
           <li>
-            Co-developed a Next.js and Tailwind CSS interface that checks handwritten physics derivations step by step and
-            surfaces targeted hints via Gemini API.
+            <span class="b-dot">•</span>
+            <span>Co-developed a Next.js 14 and Tailwind CSS derivation checker verifying handwritten steps with Gemini API hints across 4 interactive physics presets.</span>
           </li>
           <li>
-            Integrated KaTeX mathematical rendering with interactive two-way Three.js visual simulations for real-time feedback.
+            <span class="b-dot">•</span>
+            <span>Integrated KaTeX mathematical rendering with 2-way Three.js 3D visual simulations and real-time telemetry updates.</span>
           </li>
         </ul>
       </div>
@@ -360,10 +371,10 @@
     <section class="section">
       <h2 class="section-title">Achievements &amp; Certifications</h2>
       <ul class="bullets">
-        <li>Won 1st Place at Protothon Hackathon (2026) as Team Byteforce Lead for LogLens UI/UX and product execution.</li>
-        <li>Directed Team ASTRA as Team Leader at Techashy 2.0 Hackathon, IIT Kottayam (2026), building the ASTRA-I video analytics app.</li>
-        <li>Competed in Praxis PM Case Study (IIT Patna &times; Gradient Learning), DevForge (Yugaantar '26), and Hackday (Unstop, 2026).</li>
-        <li>Completed Claude Code 101 certification from Anthropic covering prompt design, optimization, and AI-assisted coding workflows.</li>
+        <li><span class="b-dot">•</span><span>Won 1st Place at Protothon Hackathon (2026) as Team Byteforce Lead for LogLens UI/UX and product execution.</span></li>
+        <li><span class="b-dot">•</span><span>Directed Team ASTRA as Team Leader at Techashy 2.0 Hackathon, IIT Kottayam (2026), building the ASTRA-I video analytics app.</span></li>
+        <li><span class="b-dot">•</span><span>Competed in Praxis PM Case Study (IIT Patna &times; Gradient Learning), DevForge (Yugaantar '26), and Hackday (Unstop, Nov 2026).</span></li>
+        <li><span class="b-dot">•</span><span>Completed Anthropic's Claude Code 101 certification covering prompt design, optimization, and AI-assisted coding workflows.</span></li>
       </ul>
     </section>
 
