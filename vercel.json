@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/resume.pdf", "destination": "https://anurag-tiwaricodes.github.io/resume.pdf" },
+    { "source": "/assets/memories/:file*", "destination": "https://anurag-tiwaricodes.github.io/assets/memories/:file*" }
+  ]
+}

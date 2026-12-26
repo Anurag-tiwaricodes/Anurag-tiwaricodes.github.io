@@ -37,8 +37,8 @@
         <a href="#studio">3D Studio</a>
         <a href="#about">About</a>
         <a href="#projects">Projects</a>
+        <a href="#memories">Memories</a>
         <a href="#oss">Open Source</a>
-        <a href="#achievements">Achievements</a>
         <a href="#id-card">ID Card</a>
         <a href="#contact">Contact</a>
       </nav>
@@ -295,16 +295,32 @@
       </div>
     </section>
 
-    <!-- ================= 4. PROJECTS: SPIRAL GALLERY + QUICK CARDS ================= -->
+    <!-- ================= 4. PROJECTS (3 CORE + CLICK FOR MORE ON GITHUB) ================= -->
     <section id="projects">
       <div class="container">
-        <div id="spiralGalleryMount"></div>
+        <div class="reveal">
+          <span class="eyebrow">Work</span>
+          <h2 class="sec">Things I've Built</h2>
+          <p class="sub">Featured builds shipped end to end — click any project for its case study, or open the 4th card to browse everything on GitHub.</p>
+        </div>
         <div class="proj-grid" id="quickProjects"></div>
       </div>
     </section>
 
-    <!-- ================= 5. HIGHLIGHTS: IMAGE ACCORDION ================= -->
-    <section id="highlights" class="band">
+    <!-- ================= 5. MEMORIES DURING WORK (MOVING GALLERY) ================= -->
+    <section id="memories" class="band">
+      <div class="container">
+        <div class="reveal">
+          <span class="eyebrow">Behind The Builds</span>
+          <h2 class="sec">Memories During Work</h2>
+          <p class="sub">Moments from hackathons, late-night sprints, campus sessions, and building together. Click any moving frame to inspect full size.</p>
+        </div>
+        <div id="spiralGalleryMount"></div>
+      </div>
+    </section>
+
+    <!-- ================= 6. HIGHLIGHTS: IMAGE ACCORDION ================= -->
+    <section id="highlights">
       <div class="container">
         <div class="reveal">
           <span class="eyebrow">Highlights</span>
@@ -599,7 +615,7 @@
       <form class="collab-form" id="collabForm">
         <div>
           <label for="collabSender">Your Name / Org</label>
-          <input id="collabSender" type="text" placeholder="e.g. Priya · Tech Team" required />
+          <input id="collabSender" type="text" placeholder="e.g. Anurag · Engineering Team" required />
         </div>
         <div>
           <label for="collabMessage">What are we building?</label>
@@ -609,6 +625,29 @@
           <button class="btn primary small" type="submit">Copy Note &amp; Open Email App ↗</button>
         </div>
       </form>
+    </div>
+  </dialog>
+
+  <dialog id="memoryDialog" class="memory-dialog" aria-labelledby="memoryDialogTitle">
+    <div class="dialog-head">
+      <h2 id="memoryDialogTitle">Memories During Work</h2>
+      <button class="icon-btn" id="closeMemoryDialog" type="button" aria-label="Close memory preview">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <div class="memory-media-box" id="memoryMediaBox"></div>
+      <div class="memory-meta-row">
+        <div>
+          <span class="eyebrow" id="memoryTag">Work Memory</span>
+          <p id="memoryCaption" class="memory-caption-text"></p>
+        </div>
+        <div class="memory-nav-btns">
+          <button class="btn ghost small" id="memoryPrevBtn" type="button">← Prev</button>
+          <span id="memoryCounter" class="memory-counter">1 / 15</span>
+          <button class="btn ghost small" id="memoryNextBtn" type="button">Next →</button>
+        </div>
+      </div>
     </div>
   </dialog>
 

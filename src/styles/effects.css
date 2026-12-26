@@ -230,14 +230,15 @@
   text-shadow: 0 2px 12px color-mix(in srgb, var(--bg) 90%, transparent);
 }
 
-/* ---------- 4. Spiral Gallery (3D Helical Orbiting Showcase) ---------- */
+/* ---------- 4. Spiral Gallery (Unobstructed 3D Moving Memories) ---------- */
 .sg-wrapper {
   width: 100%;
+  margin-top: 28px;
 }
 
 .sg-stage {
   position: relative;
-  height: 730px;
+  height: 470px;
   perspective: 1250px;
   overflow: hidden;
   display: flex;
@@ -246,8 +247,8 @@
   border-radius: 24px;
   border: 1px solid var(--border);
   background:
-    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%),
-    var(--bg-elevated);
+    radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 64%),
+    var(--bg);
   box-shadow: var(--shadow-sm);
   cursor: grab;
   touch-action: pan-y;
@@ -257,35 +258,21 @@
   cursor: grabbing;
 }
 
-.sg-center-copy {
-  position: relative;
-  z-index: 18;
-  text-align: center;
-  max-width: 470px;
-  padding: 18px 22px;
-  margin-top: -290px;
-  border-radius: 20px;
-  background: color-mix(in srgb, var(--bg-elevated) 82%, transparent);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--border);
-  pointer-events: none;
-}
-
-.sg-center-copy .sec {
-  margin-top: 4px;
-}
-
-.sg-center-copy .sub {
-  margin: 0 auto;
-  font-size: 0.9rem;
-}
-
-.sg-controls {
-  margin-top: 14px;
+.sg-controls-bar {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 60;
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  pointer-events: auto;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
 }
 
 .sg-ctrl-btn {
@@ -308,8 +295,9 @@
 
 .sg-hint {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
+  font-size: 0.71rem;
   color: var(--muted-soft);
+  white-space: nowrap;
 }
 
 .sg-orbit {
@@ -324,7 +312,7 @@
 
 .sg-card {
   position: absolute;
-  width: 268px;
+  width: 222px;
   border-radius: 18px;
   border: 1px solid var(--border-strong);
   background: var(--card);
@@ -349,16 +337,17 @@
 
 .sg-thumb {
   position: relative;
-  height: 148px;
+  height: 224px;
   overflow: hidden;
   background: #090d18;
   border-bottom: 1px solid var(--border);
 }
 
-.sg-thumb img {
+.sg-media {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 22%;
   display: block;
 }
 
@@ -377,43 +366,87 @@
 }
 
 .sg-card-body {
-  padding: 14px 16px 16px;
+  padding: 11px 14px 13px;
 }
 
 .sg-card-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
 .sg-num {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
   font-weight: 600;
   color: var(--accent);
 }
 
 .sg-open-tag {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   color: var(--muted);
 }
 
 .sg-card-body h3 {
-  font-size: 1.05rem;
+  font-size: 0.94rem;
   color: var(--text);
-  margin-bottom: 4px;
+  margin: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.sg-card-body p {
-  font-size: 0.79rem;
-  color: var(--muted);
-  line-height: 1.48;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
+/* Memory Lightbox Modal */
+.memory-dialog {
+  width: min(820px, calc(100% - 28px));
+}
+
+.memory-media-box {
+  background: #06080f;
+  border-radius: 14px;
   overflow: hidden;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  max-height: 62vh;
+}
+
+.memory-lightbox-media {
+  max-width: 100%;
+  max-height: 60vh;
+  object-fit: contain;
+  display: block;
+}
+
+.memory-meta-row {
+  margin-top: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.memory-caption-text {
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 0.92rem;
+}
+
+.memory-nav-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.memory-counter {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  color: var(--muted);
+  min-width: 48px;
+  text-align: center;
 }
 
 /* ---------- 5. Image Accordion (Expand, Squeeze & Blur Showcase) ---------- */
@@ -623,12 +656,7 @@
   }
 
   .sg-stage {
-    height: 580px;
-  }
-
-  .sg-center-copy {
-    margin-top: -155px;
-    max-width: 380px;
+    height: 430px;
   }
 }
 
@@ -656,15 +684,19 @@
   }
 
   .sg-stage {
-    height: 540px;
+    height: 390px;
   }
 
   .sg-card {
-    width: 224px;
+    width: 186px;
   }
 
   .sg-thumb {
-    height: 120px;
+    height: 176px;
+  }
+
+  .sg-hint {
+    display: none;
   }
 
   .ascii-pre {

@@ -387,10 +387,10 @@
     });
   }
 
-  /* ---------- QUICK ACCESS ACCESSIBILITY PROJECT LIST ---------- */
+  /* ---------- QUICK ACCESS ACCESSIBILITY PROJECT LIST (3 + 4TH GITHUB CARD) ---------- */
   const quickProjectsEl = document.getElementById('quickProjects');
   if (quickProjectsEl) {
-    quickProjectsEl.innerHTML = projects
+    const projectCardsHtml = projects
       .slice(0, 3)
       .map(
         p => `
@@ -411,6 +411,27 @@
       `
       )
       .join('');
+
+    const moreGithubCardHtml = `
+      <a class="proj proj-more reveal" href="https://github.com/Anurag-tiwaricodes" target="_blank" rel="noopener" aria-label="Click here for more projects on GitHub">
+        <div class="proj-head">
+          <span class="proj-num">04</span>
+          <div class="ptags"><span class="ptag ptag-accent">GitHub · All Repos</span></div>
+        </div>
+        <h3>Click here for more</h3>
+        <p>Explore additional web apps, hackathon builds, experiments, and <strong>15+ merged open-source PRs</strong> on my GitHub profile.</p>
+        <div class="chips">
+          <span class="chip">github.com/Anurag-tiwaricodes</span>
+          <span class="chip">All Repositories</span>
+          <span class="chip">Open Source</span>
+        </div>
+        <div class="proj-actions">
+          <span class="btn primary small">Open GitHub Profile ↗</span>
+        </div>
+      </a>
+    `;
+
+    quickProjectsEl.innerHTML = projectCardsHtml + moreGithubCardHtml;
   }
 
   document.addEventListener('click', e => {
@@ -464,14 +485,80 @@
     });
   }
 
+  /* ---------- MEMORIES DURING WORK + LIGHTBOX ---------- */
+  const workMemories = [
+    { type: 'image', src: 'assets/memories/memory-03.jpg', tag: 'Team Build', title: 'Reviewing Builds on MacBook', caption: 'Collaborating on architecture and UI flows together between sprints.' },
+    { type: 'image', src: 'assets/memories/memory-09.jpg', tag: 'Campus Hackathon', title: 'Outdoor Pitch Prep', caption: 'Campus squad running through demos and product talking points outdoors.' },
+    { type: 'image', src: 'assets/memories/memory-12.jpg', tag: 'Hackathon Arena', title: 'Live Auditorium Sprint', caption: 'Team side by side pushing production commits during the hackathon round.' },
+    { type: 'video', src: 'assets/memories/clip-01.mp4', tag: 'Behind The Scenes', title: 'Studio Featurette', caption: 'Behind-the-scenes camera clip recorded during campus tech discussions.' },
+    { type: 'image', src: 'assets/memories/memory-08.jpg', tag: 'Late Night', title: 'After-Hours Coding Room', caption: 'Late-night hackathon energy with the full crew building on laptops.' },
+    { type: 'image', src: 'assets/memories/memory-06.jpg', tag: 'Cohort', title: 'Team Cohort Snapshot', caption: 'With teammates and builders from the Bosscoder School of Technology cohort.' },
+    { type: 'image', src: 'assets/memories/memory-04.jpg', tag: 'Squad', title: 'Lecture Hall Lineup', caption: 'Post-session team lineup right before demo presentations.' },
+    { type: 'image', src: 'assets/memories/memory-11.jpg', tag: 'Focus Mode', title: 'Deep Work Session', caption: 'Heads-down frontend iteration and debugging before submission lock.' },
+    { type: 'image', src: 'assets/memories/memory-10.jpg', tag: 'Midnight Debug', title: 'Late-Night Shipping Trio', caption: 'Wrapping final fixes with teammates late at night.' },
+    { type: 'image', src: 'assets/memories/memory-07.jpg', tag: 'Milestone', title: 'Mentor Swag Moment', caption: 'Collecting Bosscoder kit gear after team sessions on campus.' },
+    { type: 'image', src: 'assets/memories/memory-05.jpg', tag: 'Campus', title: 'On-Campus Workday', caption: 'Everyday builder mode repping Bosscoder School of Technology.' },
+    { type: 'image', src: 'assets/memories/memory-01.jpg', tag: 'Festive Day', title: 'Festival Between Sprints', caption: 'Taking a quick breather away from the terminal on festive day.' },
+    { type: 'image', src: 'assets/memories/memory-13.jpg', tag: 'Hackathon Desk', title: 'Judges Walkthrough Desk', caption: 'Locked in at the demo station ready to present our build.' },
+    { type: 'image', src: 'assets/memories/memory-14.jpg', tag: 'Off-Clock', title: 'Post-Sprint Snapshots', caption: 'Quick snapshots after wrapping a long weekend sprint.' },
+    { type: 'image', src: 'assets/memories/memory-02.jpg', tag: 'Check-In', title: 'Studio Mirror Check', caption: 'Quick checkpoint before heading out to the tech lab.' },
+  ];
+
+  const memoryDialog = document.getElementById('memoryDialog');
+  const memoryTitle = document.getElementById('memoryDialogTitle');
+  const memoryMediaBox = document.getElementById('memoryMediaBox');
+  const memoryTag = document.getElementById('memoryTag');
+  const memoryCaption = document.getElementById('memoryCaption');
+  const memoryCounter = document.getElementById('memoryCounter');
+  const memoryPrevBtn = document.getElementById('memoryPrevBtn');
+  const memoryNextBtn = document.getElementById('memoryNextBtn');
+  const closeMemoryBtn = document.getElementById('closeMemoryDialog');
+  let activeMemoryIdx = 0;
+
+  function renderMemoryModal(idx) {
+    if (!memoryDialog || !workMemories.length) return;
+    activeMemoryIdx = (idx + workMemories.length) % workMemories.length;
+    const m = workMemories[activeMemoryIdx];
+    memoryTitle.textContent = m.title;
+    memoryTag.textContent = m.tag;
+    memoryCaption.textContent = m.caption;
+    memoryCounter.textContent = `${activeMemoryIdx + 1} / ${workMemories.length}`;
+    memoryMediaBox.innerHTML =
+      m.type === 'video'
+        ? `<video class="memory-lightbox-media" src="${m.src}" controls autoplay loop playsinline></video>`
+        : `<img class="memory-lightbox-media" src="${m.src}" alt="${m.title}" />`;
+  }
+
+  function openMemoryModal(idx) {
+    if (!memoryDialog) return;
+    renderMemoryModal(idx);
+    memoryDialog.showModal();
+  }
+
+  function closeMemoryModal() {
+    if (!memoryDialog) return;
+    const vid = memoryMediaBox && memoryMediaBox.querySelector('video');
+    if (vid) vid.pause();
+    memoryDialog.close();
+  }
+
+  if (closeMemoryBtn && memoryDialog) {
+    closeMemoryBtn.addEventListener('click', closeMemoryModal);
+    memoryDialog.addEventListener('click', e => {
+      if (e.target === memoryDialog) closeMemoryModal();
+    });
+    memoryDialog.addEventListener('close', () => {
+      const vid = memoryMediaBox && memoryMediaBox.querySelector('video');
+      if (vid) vid.pause();
+    });
+  }
+  if (memoryPrevBtn) memoryPrevBtn.addEventListener('click', () => renderMemoryModal(activeMemoryIdx - 1));
+  if (memoryNextBtn) memoryNextBtn.addEventListener('click', () => renderMemoryModal(activeMemoryIdx + 1));
+
   if (FX.SpiralGallery) {
     new FX.SpiralGallery('#spiralGalleryMount', {
-      headline: "Things I've Built",
-      eyebrow: 'Project Orbit',
-      subtext:
-        'Projects and open-source work orbiting in 3D space. Drag, scroll, or click any card to inspect the full case study.',
-      items: projects,
-      onSelect: item => openProjectModal(item),
+      items: workMemories,
+      onSelect: (_item, idx) => openMemoryModal(idx),
     });
   }
 

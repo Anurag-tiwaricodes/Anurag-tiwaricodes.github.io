@@ -1,20 +1,15 @@
 /**
- * SpiralGallery — 3D Helical Orbiting Project Showcase
- * Project thumbnail cards orbit smoothly in 3D depth space around the centered headline.
- * Supports wheel momentum, click/touch drag inertia (lerp), hover pause, and modal trigger.
+ * SpiralGallery — Unobstructed 3D Orbiting Media Carousel ("Memories During Work")
+ * Renders photos and looping video clips orbiting smoothly in 3D depth space without
+ * any center overlay obstructing the moving frames. Supports drag, wheel momentum,
+ * hover pause, bottom edge controls, and lightbox inspection on click.
  */
 (function (global) {
   'use strict';
 
-  /* ================= CONFIG (Swap project thumbnails & orbit tuning) ================= */
   const DEFAULT_CONFIG = {
-    headline: "Things I've Built",
-    eyebrow: '// 3d project showcase',
-    subtext: 'Drag or scroll horizontally through my live and open-source projects orbiting in 3D space. Click any card to inspect the full case study.',
-    autoSpeed: 0.0022,
+    autoSpeed: 0.0021,
     lerpEase: 0.085,
-    radiusXRatio: 0.37,     // Horizontal ellipse radius relative to stage width
-    helixPitch: 56,         // Vertical helical elevation spread (px)
     items: [],
     onSelect: null,
   };
@@ -48,18 +43,13 @@
     _initDOM() {
       this.container.classList.add('sg-wrapper');
       this.container.innerHTML = `
-        <div class="sg-stage" role="region" aria-label="3D orbiting project showcase">
-          <div class="sg-center-copy">
-            <span class="eyebrow">${this.config.eyebrow}</span>
-            <h2 class="sec">${this.config.headline}</h2>
-            <p class="sub">${this.config.subtext}</p>
-            <div class="sg-controls">
-              <button class="sg-ctrl-btn" type="button" data-sg-dir="-1" aria-label="Previous project">← Prev</button>
-              <span class="sg-hint">Drag or Wheel to Orbit</span>
-              <button class="sg-ctrl-btn" type="button" data-sg-dir="1" aria-label="Next project">Next →</button>
-            </div>
-          </div>
+        <div class="sg-stage" role="region" aria-label="Memories during work 3D gallery">
           <div class="sg-orbit"></div>
+          <div class="sg-controls-bar">
+            <button class="sg-ctrl-btn" type="button" data-sg-dir="-1" aria-label="Previous memory">← Prev</button>
+            <span class="sg-hint">Drag, wheel, or click any memory</span>
+            <button class="sg-ctrl-btn" type="button" data-sg-dir="1" aria-label="Next memory">Next →</button>
+          </div>
         </div>
       `;
 
@@ -69,21 +59,26 @@
       this.cards = this.config.items.map((item, idx) => {
         const el = document.createElement('button');
         el.type = 'button';
-        el.className = 'sg-card';
+        el.className = 'sg-card sg-memory-card';
         el.setAttribute('data-sg-index', String(idx));
-        el.setAttribute('aria-label', `Inspect ${item.title}`);
+        el.setAttribute('aria-label', `Open ${item.title || `Memory ${idx + 1}`}`);
+
+        const isVideo = item.type === 'video';
+        const mediaHtml = isVideo
+          ? `<video class="sg-media" src="${item.src}" autoplay muted loop playsinline preload="metadata"></video>`
+          : `<img class="sg-media" src="${item.src}" alt="${item.title || 'Work memory'}" loading="${idx < 5 ? 'eager' : 'lazy'}" />`;
+
         el.innerHTML = `
           <div class="sg-thumb">
-            <img src="${item.image}" alt="${item.title} preview" loading="lazy" />
-            <span class="sg-badge">${item.badge || ''}</span>
+            ${mediaHtml}
+            ${isVideo ? '<span class="sg-badge">Clip</span>' : ''}
           </div>
           <div class="sg-card-body">
             <div class="sg-card-top">
-              <span class="sg-num">${item.num || String(idx + 1).padStart(2, '0')}</span>
-              <span class="sg-open-tag">Case Study ↗</span>
+              <span class="sg-num">${String(idx + 1).padStart(2, '0')}</span>
+              <span class="sg-open-tag">${item.tag || 'Work Memory'}</span>
             </div>
-            <h3>${item.title}</h3>
-            <p>${item.short || ''}</p>
+            <h3>${item.title || 'Moment'}</h3>
           </div>
         `;
         this.orbit.appendChild(el);
@@ -110,6 +105,7 @@
 
     _bindEvents() {
       this._onDown = e => {
+        if (e.target.closest('.sg-controls-bar')) return;
         this.isDragging = true;
         this.dragMoved = false;
         this.startX = e.clientX;
@@ -121,7 +117,7 @@
         const dx = e.clientX - this.startX;
         if (Math.abs(dx) > 5) this.dragMoved = true;
         this.startX = e.clientX;
-        this.targetAngle += dx * 0.0065;
+        this.targetAngle += dx * 0.0058;
       };
 
       this._onUp = () => {
@@ -130,11 +126,10 @@
       };
 
       this._onWheel = e => {
-        // Horizontal wheel or shift-wheel or pointer directly over stage orbits smoothly
-        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY * 0.6;
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY * 0.55;
         if (this.hovered) {
           e.preventDefault();
-          this.targetAngle += delta * 0.0028;
+          this.targetAngle += delta * 0.0024;
         }
       };
 
@@ -167,7 +162,7 @@
           }
           const item = this.config.items[idx];
           if (typeof this.config.onSelect === 'function' && item) {
-            this.config.onSelect(item);
+            this.config.onSelect(item, idx);
           }
         });
       });
@@ -189,32 +184,30 @@
       const rect = this.stage.getBoundingClientRect();
       const stageW = Math.max(320, rect.width || 960);
       const isCompact = stageW < 720;
-      const rx = isCompact ? stageW * 0.33 : Math.min(430, stageW * this.config.radiusXRatio);
-      const rz = isCompact ? 150 : 235;
-      const verticalTilt = isCompact ? 76 : 112;
-      const pitch = isCompact ? 14 : 20;
+      const rx = isCompact ? stageW * 0.42 : Math.min(500, stageW * 0.45);
+      const rz = isCompact ? 190 : 320;
+      const verticalTilt = isCompact ? 26 : 38;
+      const pitch = isCompact ? 10 : 14;
 
       for (let i = 0; i < n; i++) {
         const theta = this.angle + (i / n) * Math.PI * 2;
         const x = Math.sin(theta) * rx;
         const z = Math.cos(theta) * rz;
-        // Tilted helical orbit: front cards glide cleanly below the centered headline,
-        // side cards flank left/right, and rear cards arc behind & above.
-        const y = Math.cos(theta) * verticalTilt + Math.sin(theta * 2 + i * 0.5) * pitch + (isCompact ? 34 : 30);
+        const y = Math.cos(theta) * verticalTilt + Math.sin(theta * 2 + i * 0.4) * pitch - 18;
 
-        // Depth factor: 0 (back) -> 1 (front)
         const depth = (z + rz) / (2 * rz);
-        const scale = (isCompact ? 0.68 : 0.72) + depth * (isCompact ? 0.32 : 0.34);
-        const opacity = 0.25 + depth * 0.75;
-        const rotY = -Math.sin(theta) * 22;
-        const blur = depth < 0.30 ? (0.30 - depth) * 3.2 : 0;
+        const scale = (isCompact ? 0.56 : 0.6) + depth * (isCompact ? 0.42 : 0.44);
+        const opacity = 0.08 + Math.pow(depth, 1.45) * 0.92;
+        const rotY = -Math.sin(theta) * 20;
+        const blur = depth < 0.34 ? (0.34 - depth) * 3.8 : 0;
 
         const card = this.cards[i];
         card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
         card.style.opacity = opacity.toFixed(3);
-        card.style.zIndex = String(Math.round(depth * 40) + 5);
+        card.style.zIndex = String(Math.round(depth * 50) + 5);
         card.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : 'none';
-        card.classList.toggle('is-front', depth > 0.72);
+        card.style.pointerEvents = depth > 0.22 ? 'auto' : 'none';
+        card.classList.toggle('is-front', depth > 0.78);
       }
     }
 
