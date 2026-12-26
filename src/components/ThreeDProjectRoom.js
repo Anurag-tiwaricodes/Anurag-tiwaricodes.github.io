@@ -471,6 +471,10 @@
         this.theaterDialog.addEventListener('click', e => {
           if (e.target === this.theaterDialog) this._closeTheaterModal();
         });
+        this.theaterDialog.addEventListener('close', () => {
+          const vid = this.theaterStage && this.theaterStage.querySelector('video');
+          if (vid) vid.pause();
+        });
       }
 
       if (this.inspectBtn) {
@@ -1357,7 +1361,12 @@
 
       if (this.activeVideoEl && this.availableVideos.has(p.fallbackFilename)) {
         const prefix = this._videoBasePrefix || 'public/videos/';
-        this.theaterStage.innerHTML = `<video class="memory-lightbox-media" src="${prefix + p.fallbackFilename}" controls autoplay loop playsinline></video>`;
+        const mutedAttr = this.videoMuted ? 'muted' : '';
+        this.theaterStage.innerHTML = `<video class="memory-lightbox-media" src="${prefix + p.fallbackFilename}" ${mutedAttr} controls autoplay loop playsinline></video>`;
+        const modalVid = this.theaterStage.querySelector('video');
+        if (modalVid && Number.isFinite(this.activeVideoEl.currentTime)) {
+          try { modalVid.currentTime = this.activeVideoEl.currentTime; } catch (e) {}
+        }
       } else {
         this.theaterStage.innerHTML = `
           <div class="studio-nosignal-card" style="--tv-acc:${p.color || '#38bdf8'}">
