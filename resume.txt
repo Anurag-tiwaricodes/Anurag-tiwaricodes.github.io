@@ -1,70 +1,76 @@
 ANURAG TIWARI
-Full-Stack Developer (JavaScript-First) | Open-Source Contributor
+Frontend Developer | Open-Source Contributor
 Bangalore, India | anurag18.05tiwari@gmail.com | anurag-tiwaricodes.github.io
 linkedin.com/in/anurag-tiwari-2b1913427 | github.com/Anurag-tiwaricodes
 
-SUMMARY
-JavaScript-first full-stack developer and active open-source contributor with 13+
-merged PRs across 10+ repositories, including flagship projects checkstyle and
-mitmproxy. Winner of the Protothon hackathon as Team Byteforce lead. B.Tech CSE
-(AI & ML) student (Class of 2030) focused on shipping full-stack web apps, AI
-workflows, and reliable software.
-
-OPEN SOURCE CONTRIBUTIONS
-Open-Source Contributor — 13+ Merged Pull Requests across 10+ Repositories
-• Flagship Projects (checkstyle, mitmproxy): Merged PRs into checkstyle (Java
-  static analysis — replaced multiline concatenations in regression test
-  infrastructure) and mitmproxy (interactive HTTPS proxy — fixed relative flow
-  dump URLs in mitmweb FileMenu).
-• Security & Reliability Engineering: Hardened Google OAuth callback checks with
-  verified-email enforcement, added CSV-injection formula guards and UTC export
-  alignment, expanded Razorpay webhook ordering & idempotency tests, and improved
-  auth router rollback safety and scheduler date validation.
-• Winter of Code Science (WoCS): Earned multiple Level-2 contributions across
-  LeadOrbit, DineOS, Smart-Link-Intelligence, and gitcompare for reviewed,
-  multi-task engineering work.
-
-PROJECTS
-OnCall Memory — AI Incident-Response Agent
-[React, TypeScript, Vite, Tailwind CSS, Node.js, Express, Hindsight, Groq API, Vercel]
-Live: oncall-memory.vercel.app | GitHub: github.com/Anurag-tiwaricodes/oncall-memory
-• Built an AI incident-response agent that retains past production outages via
-  Hindsight memory and suggests proven fixes for incoming alerts using a
-  Groq-hosted LLM.
-• Developed the React + TypeScript frontend and Node.js/Express backend; deployed
-  the full-stack application on Vercel.
-
-LogLens — Winner, Protothon (Team Lead & UI/UX, Team Byteforce)
-[Python, FastAPI, pandas, NumPy, Drain Clustering, HTML/CSS/JS, Vega-Lite, Vercel]
-Live: loglens-byteforce.vercel.app | GitHub: github.com/Anurag-tiwaricodes/LogLens_Protothon
-• Led Team Byteforce to 1st place; designed and built the UI/UX converting
-  10,000-line raw logs into ranked, explained incidents with likely-trigger flags.
-• Built interactive Vega-Lite visualizations over a FastAPI + pandas pipeline
-  powered by Drain log clustering.
-
-Axiom Engine — Physics Derivation & Simulation (Co-built with Priya Kumari)
-[Next.js, TypeScript, Tailwind CSS, Three.js, Math.js, KaTeX, Zustand, Zod, Gemini API]
-GitHub: github.com/Anurag-tiwaricodes/axiom-engine
-• Co-built an application that verifies handwritten physics derivations step by
-  step, surfaces targeted hints on mistakes, and links equations to a live
-  two-way Three.js simulation.
-
-ACHIEVEMENTS & CERTIFICATIONS
-• Winner — Protothon Hackathon (2026): Led Team Byteforce to 1st place with LogLens.
-• Team Leader — Techashy 2.0 Hackathon, IIT Kottayam (2026): Led Team ASTRA
-  building a YOLOv8 AI video analytics platform.
-• Praxis Case Study Competition: Product Management Case Study Competition
-  (IIT Patna x Gradient Learning).
-• Certifications & Hackathons: Claude Code 101 (Anthropic) | DevForge
-  (Yugaantar '26) | Hackday (Unstop, Nov 2026).
+PROFESSIONAL SUMMARY
+Frontend Developer and Computer Science (AI & ML) undergraduate (Class of 2030)
+with strong foundations in HTML5, CSS3, JavaScript (ES6+), responsive UI design,
+and Git/GitHub. Contributed 13+ merged pull requests across 10+ open-source
+repositories, including flagship tools checkstyle and mitmproxy. Experienced in
+building and shipping live React and Next.js web applications using AI-assisted
+development workflows, and led Team Byteforce to 1st place at Protothon 2026.
 
 TECHNICAL SKILLS
-• Languages: JavaScript, HTML5, CSS3
-• Frontend: React, Next.js, Tailwind CSS, Vite, Vega-Lite, KaTeX
-• Backend & Data (Working Knowledge): Node.js, Express, Python, FastAPI, pandas, TypeScript
-• AI & ML: Prompt Engineering, Agentic AI Workflows, Groq API, Gemini API, YOLOv8
-• Developer Tools: Git, GitHub, Vercel, VS Code
+• Core Frontend: HTML5, CSS3, JavaScript (ES6+), Responsive Design, UI/UX Design,
+  DOM Manipulation, Web Accessibility
+• Frontend Ecosystem (Project Experience): React, Next.js, Tailwind CSS, Vite,
+  Vega-Lite, Three.js, KaTeX
+• AI-Assisted Engineering: Prompt Engineering, Claude Code, AI-Assisted
+  Development Workflows, Gemini API, Groq API
+• Developer Tools & Workflow: Git, GitHub, Pull Request Reviews, Vercel, VS Code,
+  REST API Integration
+
+EXPERIENCE
+Open-Source Software Contributor | Independent (GitHub)         2025 – Present
+13+ Merged Pull Requests across 10+ Repositories | Remote
+• Resolved regression test concatenation issues in checkstyle and fixed relative
+  flow-dump URLs in mitmproxy (mitmweb FileMenu), passing maintainer code reviews.
+• Hardened Google OAuth callback checks with verified-email enforcement,
+  implemented CSV-injection formula guards, and aligned UTC export bucketing
+  across web repositories.
+• Expanded Razorpay webhook ordering and idempotency test coverage, improved
+  auth router rollback safety, and validated scheduler date edge cases.
+• Earned 4 Level-2 recognitions in Winter of Code Science (WoCS) across
+  LeadOrbit, DineOS, Smart-Link-Intelligence, and gitcompare for reviewed
+  multi-task contributions.
+
+PROJECTS
+LogLens — Incident Log Analyzer | HTML5, CSS3, JavaScript, Vega-Lite, UI/UX (2026)
+1st Place Winner, Protothon Hackathon (Team Lead & UI/UX, Team Byteforce)
+Live: loglens-byteforce.vercel.app | GitHub: github.com/Anurag-tiwaricodes/LogLens_Protothon
+• Led Team Byteforce to 1st place and designed the end-to-end responsive UI/UX
+  transforming 10,000+ raw log lines into ranked, explained incidents with
+  likely-trigger flags.
+• Built interactive Vega-Lite visualizations and light-mode interface
+  enhancements integrated over the team's FastAPI and Drain log clustering
+  pipeline.
+
+OnCall Memory — AI Incident-Response Web App | React, Tailwind CSS, Vite, AI Workflows (2026)
+Live: oncall-memory.vercel.app | GitHub: github.com/Anurag-tiwaricodes/oncall-memory
+• Developed an incident-response frontend in React, Vite, and Tailwind CSS that
+  surfaces proven fixes from past outages using Hindsight memory and Groq LLM
+  workflows.
+• Deployed the live web application on Vercel by leveraging AI-assisted
+  development and prompt engineering workflows.
+
+Axiom Engine — Physics Derivation App | Next.js, Tailwind CSS, Three.js, KaTeX, Gemini API (2026)
+Co-developed with Priya Kumari | GitHub: github.com/Anurag-tiwaricodes/axiom-engine
+• Co-developed a Next.js and Tailwind CSS interface that checks handwritten
+  physics derivations step by step and surfaces targeted hints via Gemini API.
+• Integrated KaTeX mathematical rendering with interactive two-way Three.js
+  visual simulations for real-time feedback.
+
+ACHIEVEMENTS & CERTIFICATIONS
+• Won 1st Place at Protothon Hackathon (2026) as Team Byteforce Lead for LogLens
+  UI/UX and product execution.
+• Directed Team ASTRA as Team Leader at Techashy 2.0 Hackathon, IIT Kottayam
+  (2026), building the ASTRA-I video analytics app.
+• Competed in Praxis PM Case Study (IIT Patna x Gradient Learning), DevForge
+  (Yugaantar '26), and Hackday (Unstop, 2026).
+• Completed Claude Code 101 certification from Anthropic covering prompt design,
+  optimization, and AI-assisted coding workflows.
 
 EDUCATION
-Bosscoder School of Technology (upskilling partner of SVYASA) — Bangalore, India
-B.Tech, Computer Science & Engineering (AI & ML) | Expected Graduation: 2030
+Bosscoder School of Technology (upskilling partner of SVYASA)  2026 – Expected 2030
+B.Tech in Computer Science & Engineering (AI & ML) | Bangalore, India
