@@ -2,6 +2,12 @@
   "rewrites": [
     { "source": "/resume.pdf", "destination": "https://anurag-tiwaricodes.github.io/resume.pdf" },
     { "source": "/profile.jpg", "destination": "https://anurag-tiwaricodes.github.io/profile.jpg" },
-    { "source": "/assets/memories/:path*", "destination": "https://anurag-tiwaricodes.github.io/assets/memories/:path*" }
+    { "source": "/assets/memories/:path*", "destination": "https://anurag-tiwaricodes.github.io/assets/memories/:path*" },
+    { "source": "/models/:path*", "destination": "https://anurag-tiwaricodes.github.io/public/models/:path*" },
+    { "source": "/public/models/:path*", "destination": "https://anurag-tiwaricodes.github.io/public/models/:path*" },
+    { "source": "/videos/:path*", "destination": "https://anurag-tiwaricodes.github.io/public/videos/:path*" },
+    { "source": "/public/videos/:path*", "destination": "https://anurag-tiwaricodes.github.io/public/videos/:path*" },
+    { "source": "/audio/:path*", "destination": "https://anurag-tiwaricodes.github.io/public/audio/:path*" },
+    { "source": "/public/audio/:path*", "destination": "https://anurag-tiwaricodes.github.io/public/audio/:path*" }
   ]
 }

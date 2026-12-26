@@ -20,6 +20,14 @@
   </script>
   <link rel="stylesheet" href="src/styles/base.css" />
   <link rel="stylesheet" href="src/styles/effects.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.164.0/build/three.module.min.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.0/examples/jsm/"
+      }
+    }
+  </script>
 </head>
 <body>
   <div class="ambient-bg" aria-hidden="true"></div>
@@ -110,15 +118,15 @@
     <!-- ================= 2. LIQUID DISTORTION SCROLL MELT ================= -->
     <section id="liquidTransitionMount" aria-label="Transition divider"></section>
 
-    <!-- ================= 3D DEVELOPER STUDIO ROOM (LED TV + PROJECT DICE) ================= -->
+    <!-- ================= 3D DEVELOPER STUDIO ROOM (BLENDER GLB + LED TV + CDS) ================= -->
     <section id="studio" class="band">
       <div class="container">
         <div class="reveal">
           <span class="eyebrow">Interactive 3D Studio</span>
           <h2 class="sec">Step into the workspace.</h2>
           <p class="sub">
-            Click anywhere inside the room to move to the desk, then pick up any project block
-            to place it onto the dock and play its live reel on the LED television.
+            Click the closed door to enter Anurag's Blender-crafted 3D room, orbit 360°,
+            flip the study lamp switch, use the TV remote, or insert any of the 5 project CDs.
           </p>
         </div>
         <div id="threeDRoomMount" class="reveal" style="--d:90ms"></div>
@@ -657,6 +665,8 @@
   <canvas id="confetti"></canvas>
   <div id="toast" role="status" aria-live="polite"></div>
 
+  <script defer src="src/config/studioProjects.js"></script>
+  <script defer src="src/audio/SoundManager.js"></script>
   <script defer src="src/components/VenomCursor.js"></script>
   <script defer src="src/components/ParticlePortrait.js"></script>
   <script defer src="src/components/VenomButton.js"></script>

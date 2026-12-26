@@ -1,8 +1,14 @@
 /**
- * ThreeDProjectRoom — Interactive 3D Developer Studio Room with LED Television & Minecraft-Style Project Dice
- * - Click room to step inside toward the desk & LED setup (or toggle Overview / Desk View & drag to orbit).
- * - Click any 3D Project Dice resting on the desk rack to pick it up in a tactile block-placement arc and drop it onto the Dock Pad.
- * - Putting a Dice in the dock switches the 3D LED Television channel and plays a live animated showcase of that project.
+ * ThreeDProjectRoom — Realistic Blender-Crafted 3D Developer Studio Room
+ * Features:
+ * - Loads real Blender `.glb` exports (`studio_room.glb` + rigged/animated `character.glb`)
+ * - ACESFilmicToneMapping + PMREM RoomEnvironment reflections + soft PCF shadows
+ * - Full 6-State Cinematic Entry Choreography (Door -> Walk -> LookAround -> Remote/TV -> CD 01 -> 360° Free)
+ * - Skip Intro / Replay Intro + Minimal Camera Presets (Free 360°, Desk Close-Up, TV Focus)
+ * - Unrestricted 360° OrbitControls clamped cleanly inside the 4.5m x 4.5m walls
+ * - Physical clickable Lamp_Switch, TV_Power_Btn, TV_Remote, Door, and 5 Removable CDs + CD_Tray
+ * - Real VideoTexture playback from `/videos/*.mp4` + custom GLSL NO SIGNAL / static shader fallback
+ * - Full hybrid Foley audio (`SoundManager`) for every mechanical & electronic interaction
  */
 (function (global) {
   'use strict';
@@ -12,365 +18,157 @@
     onInspect: null,
   };
 
-  const THREE_URLS = [
-    'https://cdn.jsdelivr.net/npm/three@0.164.0/build/three.module.min.js',
-    'https://unpkg.com/three@0.164.0/build/three.module.min.js',
-  ];
-
-  async function loadThreeModule() {
-    for (const url of THREE_URLS) {
+  async function loadThreeStack() {
+    try {
+      const [THREE, orbitMod, gltfMod, dracoMod, envMod] = await Promise.all([
+        import('three'),
+        import('three/addons/controls/OrbitControls.js'),
+        import('three/addons/loaders/GLTFLoader.js'),
+        import('three/addons/loaders/DRACOLoader.js'),
+        import('three/addons/environments/RoomEnvironment.js'),
+      ]);
+      return {
+        THREE,
+        OrbitControls: orbitMod.OrbitControls,
+        GLTFLoader: gltfMod.GLTFLoader,
+        DRACOLoader: dracoMod.DRACOLoader,
+        RoomEnvironment: envMod.RoomEnvironment,
+      };
+    } catch (err) {
+      // Fallback without importmap via esm.sh if needed
       try {
-        const mod = await import(url);
-        if (mod && mod.Scene) return mod;
-      } catch (e) {
-        // try next CDN
+        const [THREE, orbitMod, gltfMod, dracoMod, envMod] = await Promise.all([
+          import('https://esm.sh/three@0.164.0'),
+          import('https://esm.sh/three@0.164.0/examples/jsm/controls/OrbitControls.js'),
+          import('https://esm.sh/three@0.164.0/examples/jsm/loaders/GLTFLoader.js'),
+          import('https://esm.sh/three@0.164.0/examples/jsm/loaders/DRACOLoader.js'),
+          import('https://esm.sh/three@0.164.0/examples/jsm/environments/RoomEnvironment.js'),
+        ]);
+        return {
+          THREE,
+          OrbitControls: orbitMod.OrbitControls,
+          GLTFLoader: gltfMod.GLTFLoader,
+          DRACOLoader: dracoMod.DRACOLoader,
+          RoomEnvironment: envMod.RoomEnvironment,
+        };
+      } catch (e2) {
+        return null;
       }
     }
-    return null;
   }
 
-  function makeVoxelTexture(THREE, project, idx) {
+  function createNoSignalLabelTexture(THREE, project) {
     const c = document.createElement('canvas');
-    c.width = 128;
-    c.height = 128;
+    c.width = 1024;
+    c.height = 576;
     const ctx = c.getContext('2d');
-    const accent = project.color || '#38bdf8';
+    const accent = (project && project.color) || '#38bdf8';
+    const num = (project && project.num) || '01';
+    const title = (project && project.title) || 'NO SIGNAL';
+    const fileHint = (project && project.fallbackFilename) || `${num}-project.mp4`;
 
-    // Pixelated obsidian block base (Minecraft-inspired block framing)
-    ctx.fillStyle = '#121622';
-    ctx.fillRect(0, 0, 128, 128);
+    ctx.clearRect(0, 0, c.width, c.height);
 
-    // Subtle pixel bevel noise
-    for (let y = 0; y < 128; y += 8) {
-      for (let x = 0; x < 128; x += 8) {
-        const edge = x < 8 || y < 8 || x >= 120 || y >= 120;
-        if (edge) {
-          ctx.fillStyle = accent;
-          ctx.globalAlpha = 0.88;
-          ctx.fillRect(x, y, 8, 8);
-        } else if (x < 16 || y < 16 || x >= 112 || y >= 112) {
-          ctx.fillStyle = '#1d2436';
-          ctx.globalAlpha = 1;
-          ctx.fillRect(x, y, 8, 8);
-        } else if (((x / 8 + y / 8) % 2) === 0) {
-          ctx.fillStyle = '#151b2b';
-          ctx.globalAlpha = 0.7;
-          ctx.fillRect(x, y, 8, 8);
-        }
-      }
-    }
-    ctx.globalAlpha = 1;
-
-    // Inner glowing cartridge core
+    // Subtle crisp frame outline & channel corner badge
     ctx.strokeStyle = accent;
     ctx.lineWidth = 4;
-    ctx.strokeRect(20, 20, 88, 88);
+    ctx.strokeRect(36, 36, c.width - 72, c.height - 72);
 
-    ctx.fillStyle = '#090c14';
-    ctx.fillRect(24, 24, 80, 80);
-
-    // Die pips / channel number
+    ctx.fillStyle = 'rgba(6, 10, 18, 0.72)';
+    ctx.fillRect(62, 58, 360, 44);
     ctx.fillStyle = accent;
-    ctx.font = 'bold 34px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center';
+    ctx.font = 'bold 22px "JetBrains Mono", monospace';
+    ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(project.num || String(idx + 1).padStart(2, '0'), 64, 54);
+    ctx.fillText(`CH ${num}  //  ${title.toUpperCase()}`, 78, 80);
 
-    ctx.fillStyle = '#e2e8f0';
-    ctx.font = 'bold 13px "JetBrains Mono", monospace';
-    ctx.fillText((project.shortTag || project.title).slice(0, 10).toUpperCase(), 64, 86);
+    // Centered NO SIGNAL OSD box
+    ctx.fillStyle = 'rgba(5, 8, 15, 0.84)';
+    ctx.fillRect(212, 204, 600, 168);
+    ctx.strokeStyle = accent;
+    ctx.lineWidth = 3;
+    ctx.strokeRect(212, 204, 600, 168);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 42px "JetBrains Mono", monospace';
+    ctx.fillText('NO SIGNAL', c.width / 2, 256);
+
+    ctx.fillStyle = accent;
+    ctx.font = '600 22px "JetBrains Mono", monospace';
+    ctx.fillText(`Drop /videos/${fileHint}`, c.width / 2, 316);
 
     const tex = new THREE.CanvasTexture(c);
-    tex.magFilter = THREE.NearestFilter;
-    tex.minFilter = THREE.NearestFilter;
     if (THREE.SRGBColorSpace) tex.colorSpace = THREE.SRGBColorSpace;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
     return tex;
   }
 
-  class LedScreenRenderer {
-    constructor() {
-      this.canvas = document.createElement('canvas');
-      this.canvas.width = 1024;
-      this.canvas.height = 576;
-      this.ctx = this.canvas.getContext('2d');
-      this.project = null;
-      this.switchFlash = 0;
-    }
-
-    setProject(project) {
-      this.project = project;
-      this.switchFlash = 1.0;
-    }
-
-    draw(t) {
-      const ctx = this.ctx;
-      const w = this.canvas.width;
-      const h = this.canvas.height;
-      const p = this.project;
-      const accent = (p && p.color) || '#38bdf8';
-
-      // Deep OLED black canvas
-      ctx.fillStyle = '#060911';
-      ctx.fillRect(0, 0, w, h);
-
-      // Soft ambient LED glow
-      const bgGrad = ctx.createRadialGradient(w * 0.72, h * 0.28, 30, w * 0.5, h * 0.5, w * 0.72);
-      bgGrad.addColorStop(0, accent + '2e');
-      bgGrad.addColorStop(1, 'rgba(6, 9, 17, 0)');
-      ctx.fillStyle = bgGrad;
-      ctx.fillRect(0, 0, w, h);
-
-      // Top LED channel header
-      ctx.fillStyle = '#0d1322';
-      ctx.fillRect(0, 0, w, 68);
-      ctx.fillStyle = accent;
-      ctx.fillRect(0, 66, w, 2);
-
-      // Channel indicator dot + title
-      ctx.beginPath();
-      ctx.arc(38, 34, 7, 0, Math.PI * 2);
-      ctx.fillStyle = accent;
-      ctx.fill();
-
-      ctx.fillStyle = '#f8fafc';
-      ctx.font = 'bold 24px "Space Grotesk", sans-serif';
-      ctx.textAlign = 'left';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(p ? `CH ${p.num} · ${p.title}` : 'INSERT PROJECT DICE', 58, 35);
-
-      ctx.fillStyle = '#94a3b8';
-      ctx.font = '600 17px "JetBrains Mono", monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText(p ? (p.badge || 'LIVE REEL').toUpperCase() : 'DOCK STANDBY', w - 34, 35);
-
-      if (!p) {
-        ctx.fillStyle = '#64748b';
-        ctx.font = '600 28px "JetBrains Mono", monospace';
-        ctx.textAlign = 'center';
-        ctx.fillText('PICK UP A PROJECT DICE TO PLAY', w / 2, h / 2);
-        return;
-      }
-
-      // Left description column
-      ctx.textAlign = 'left';
-      ctx.fillStyle = accent;
-      ctx.font = '600 18px "JetBrains Mono", monospace';
-      ctx.fillText(p.role || 'Project Reel', 44, 114);
-
-      ctx.fillStyle = '#e2e8f0';
-      ctx.font = '600 26px "Inter", sans-serif';
-      this._wrapText(ctx, p.short || '', 44, 156, 440, 36);
-
-      // Stack chips inside LED screen
-      let chipX = 44;
-      let chipY = 300;
-      const stack = (p.stack || []).slice(0, 5);
-      ctx.font = '600 16px "JetBrains Mono", monospace';
-      stack.forEach(item => {
-        const tw = ctx.measureText(item).width + 24;
-        if (chipX + tw > 480) {
-          chipX = 44;
-          chipY += 42;
+  function createStaticShaderMaterial(THREE, accentHex, labelTex) {
+    return new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uPower: { value: 0 },
+        uGlitch: { value: 0 },
+        uColor: { value: new THREE.Color(accentHex || '#38bdf8') },
+        uLabelTex: { value: labelTex },
+      },
+      vertexShader: /* glsl */ `
+        varying vec2 vUv;
+        void main() {
+          vUv = uv;
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
         }
-        ctx.fillStyle = 'rgba(255,255,255,0.06)';
-        ctx.strokeStyle = 'rgba(255,255,255,0.18)';
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        ctx.roundRect ? ctx.roundRect(chipX, chipY, tw, 32, 8) : ctx.rect(chipX, chipY, tw, 32);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillText(item, chipX + 12, chipY + 17);
-        chipX += tw + 10;
-      });
+      `,
+      fragmentShader: /* glsl */ `
+        uniform float uTime;
+        uniform float uPower;
+        uniform float uGlitch;
+        uniform vec3 uColor;
+        uniform sampler2D uLabelTex;
+        varying vec2 vUv;
 
-      // Key highlights on bottom-left
-      const bullets = (p.highlights || []).slice(0, 2);
-      ctx.font = '500 16px "Inter", sans-serif';
-      bullets.forEach((b, idx) => {
-        ctx.fillStyle = accent;
-        ctx.fillText('▸', 44, 412 + idx * 44);
-        ctx.fillStyle = '#94a3b8';
-        this._wrapText(ctx, b.slice(0, 56), 68, 412 + idx * 44, 416, 22);
-      });
-
-      // Right Live Animated Simulation Stage inside the TV!
-      const rx = 524;
-      const ry = 104;
-      const rw = 456;
-      const rh = 420;
-      ctx.fillStyle = '#090d18';
-      ctx.strokeStyle = accent + '66';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.roundRect ? ctx.roundRect(rx, ry, rw, rh, 16) : ctx.rect(rx, ry, rw, rh);
-      ctx.fill();
-      ctx.stroke();
-
-      this._drawProjectScene(ctx, p.id, rx, ry, rw, rh, accent, t);
-
-      // Subtle LED scanlines & channel switch burst
-      ctx.fillStyle = 'rgba(255,255,255,0.018)';
-      for (let sy = 70; sy < h; sy += 6) {
-        ctx.fillRect(0, sy, w, 1);
-      }
-
-      if (this.switchFlash > 0.02) {
-        ctx.fillStyle = `rgba(255, 255, 255, ${(this.switchFlash * 0.55).toFixed(2)})`;
-        ctx.fillRect(0, 0, w, h);
-        ctx.fillStyle = accent;
-        ctx.fillRect(0, (1 - this.switchFlash) * h, w, 8);
-        this.switchFlash *= 0.84;
-      }
-    }
-
-    _drawProjectScene(ctx, id, x, y, w, h, accent, t) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x + 2, y + 2, w - 4, h - 4);
-      ctx.clip();
-
-      if (id === 'loglens') {
-        // Animated log parser + Vega-Lite severity bars
-        ctx.fillStyle = '#94a3b8';
-        ctx.font = '600 15px "JetBrains Mono", monospace';
-        ctx.fillText('10,482 RAW LOGS -> 3 CLUSTERED TRIGGERS', x + 22, y + 32);
-
-        const bars = [0.85, 0.52, 0.72, 0.38, 0.94, 0.44, 0.68, 0.31, 0.58];
-        bars.forEach((v, i) => {
-          const bh = (Math.sin(t * 2.2 + i * 0.7) * 0.16 + v) * 145;
-          const bx = x + 24 + i * 46;
-          const by = y + 224 - bh;
-          ctx.fillStyle = i === 4 ? '#f43f5e' : accent;
-          ctx.fillRect(bx, by, 30, bh);
-        });
-
-        // Streaming log cluster rows
-        const rows = [
-          'CLUSTER #1 [CRITICAL] db-pool exhaustion (89%)',
-          'CLUSTER #2 [WARN] auth-gateway latency +340ms',
-          'CLUSTER #3 [INFO] cache warm retry burst',
-        ];
-        rows.forEach((r, idx) => {
-          const offset = ((t * 1.4 + idx) % 3) === idx ? 4 : 0;
-          ctx.fillStyle = idx === 0 ? 'rgba(244,63,94,0.16)' : 'rgba(56,189,248,0.1)';
-          ctx.fillRect(x + 22, y + 252 + idx * 48 + offset, w - 44, 38);
-          ctx.fillStyle = idx === 0 ? '#fda4af' : '#cbd5e1';
-          ctx.font = '500 14px "JetBrains Mono", monospace';
-          ctx.fillText(r, x + 34, y + 272 + idx * 48 + offset);
-        });
-      } else if (id === 'oncall') {
-        // Alert -> Hindsight Memory -> Groq Resolution flow
-        const step = Math.floor(t * 0.9) % 3;
-        const nodes = [
-          { title: '1. LIVE INCIDENT', msg: '502 Bad Gateway · /api/checkout', c: '#fb7185' },
-          { title: '2. HINDSIGHT MEMORY MATCH', msg: '94% match -> Outage #42 (2 weeks ago)', c: '#38bdf8' },
-          { title: '3. GROQ SUGGESTED FIX', msg: 'Increase pg pool max & rollback worker', c: '#34d399' },
-        ];
-        nodes.forEach((nd, i) => {
-          const ny = y + 34 + i * 124;
-          const active = i <= step;
-          ctx.fillStyle = active ? nd.c + '22' : 'rgba(255,255,255,0.03)';
-          ctx.strokeStyle = active ? nd.c : 'rgba(255,255,255,0.12)';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.roundRect ? ctx.roundRect(x + 26, ny, w - 52, 92, 12) : ctx.rect(x + 26, ny, w - 52, 92);
-          ctx.fill();
-          ctx.stroke();
-
-          ctx.fillStyle = nd.c;
-          ctx.font = 'bold 15px "JetBrains Mono", monospace';
-          ctx.fillText(nd.title, x + 44, ny + 32);
-          ctx.fillStyle = '#e2e8f0';
-          ctx.font = '500 16px "Inter", sans-serif';
-          ctx.fillText(nd.msg, x + 44, ny + 62);
-        });
-      } else if (id === 'axiom') {
-        // Physics derivation check + rotating orbital diagram
-        ctx.fillStyle = '#fbbf24';
-        ctx.font = '600 16px "JetBrains Mono", monospace';
-        ctx.fillText('DERIVATION VERIFIER · 3D ORBIT SYNC', x + 22, y + 32);
-
-        const cx = x + w * 0.5;
-        const cy = y + 185;
-        ctx.strokeStyle = 'rgba(251,191,36,0.35)';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, 130, 56, 0.22, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, 56, 118, -0.35, 0, Math.PI * 2);
-        ctx.stroke();
-
-        const ox = cx + Math.cos(t * 2.1) * 130;
-        const oy = cy + Math.sin(t * 2.1) * 56;
-        ctx.beginPath();
-        ctx.arc(ox, oy, 11, 0, Math.PI * 2);
-        ctx.fillStyle = '#38bdf8';
-        ctx.fill();
-
-        ctx.beginPath();
-        ctx.arc(cx, cy, 18, 0, Math.PI * 2);
-        ctx.fillStyle = '#fbbf24';
-        ctx.fill();
-
-        ctx.fillStyle = '#34d399';
-        ctx.font = '600 16px "JetBrains Mono", monospace';
-        ctx.fillText('Step 1: F = GMm / r^2   [VERIFIED]', x + 32, y + 345);
-        ctx.fillStyle = '#e2e8f0';
-        ctx.fillText('Step 2: v = sqrt(GM / r) [SIM LINKED]', x + 32, y + 382);
-      } else {
-        // Open Source & Security PR matrix
-        ctx.fillStyle = accent;
-        ctx.font = '600 16px "JetBrains Mono", monospace';
-        ctx.fillText('UPSTREAM PULL REQUESTS · VERIFIED', x + 22, y + 32);
-
-        const prs =
-          id === 'oss-flagship'
-            ? [
-                '✔ checkstyle/checkstyle#23537 [MERGED]',
-                '✔ mitmproxy/mitmproxy#8694 [MERGED]',
-                '✔ Git AST & FlowMenu fixes accepted',
-              ]
-            : [
-                '✔ LeadOrbit#905 OAuth verified email [L2]',
-                '✔ gitcompare#66 CSV formula guard [L2]',
-                '✔ DineOS#66 Razorpay idempotency [L2]',
-                '✔ Smart-Link#149 UTC bucketing [L2]',
-              ];
-        prs.forEach((line, idx) => {
-          const pulse = Math.sin(t * 2.5 - idx) > 0.3 ? 1 : 0.82;
-          ctx.globalAlpha = pulse;
-          ctx.fillStyle = 'rgba(255,255,255,0.05)';
-          ctx.fillRect(x + 22, y + 66 + idx * 78, w - 44, 58);
-          ctx.fillStyle = '#34d399';
-          ctx.fillRect(x + 22, y + 66 + idx * 78, 5, 58);
-          ctx.fillStyle = '#f1f5f9';
-          ctx.font = '600 16px "JetBrains Mono", monospace';
-          ctx.fillText(line, x + 42, y + 96 + idx * 78);
-        });
-        ctx.globalAlpha = 1;
-      }
-
-      ctx.restore();
-    }
-
-    _wrapText(ctx, text, x, y, maxW, lineH) {
-      const words = text.split(' ');
-      let line = '';
-      let currY = y;
-      for (let i = 0; i < words.length; i++) {
-        const test = line + words[i] + ' ';
-        if (ctx.measureText(test).width > maxW && i > 0) {
-          ctx.fillText(line.trim(), x, currY);
-          line = words[i] + ' ';
-          currY += lineH;
-        } else {
-          line = test;
+        float hash(vec2 p) {
+          p = fract(p * vec2(123.34, 456.21));
+          p += dot(p, p + 45.32);
+          return fract(p.x * p.y);
         }
-      }
-      if (line.trim()) ctx.fillText(line.trim(), x, currY);
-    }
+
+        void main() {
+          if (uPower <= 0.01) {
+            gl_FragColor = vec4(0.012, 0.016, 0.028, 1.0);
+            return;
+          }
+
+          // Vertical CRT power collapse/expand envelope
+          float yDist = abs(vUv.y - 0.5) * 2.0;
+          float beamMask = smoothstep(uPower, max(0.0, uPower - 0.08), yDist);
+          float lineFlash = smoothstep(0.06, 0.0, abs(vUv.y - 0.5)) * (1.0 - smoothstep(0.2, 0.9, uPower));
+
+          // Analog jitter + horizontal sync wave
+          vec2 uv = vUv;
+          float syncBar = exp(-pow((uv.y - fract(uTime * 0.19)) * 11.0, 2.0));
+          uv.x += (syncBar * 0.015 + uGlitch * 0.04) * sin(uv.y * 55.0 + uTime * 22.0);
+
+          // High-frequency monochrome static snow + scanlines
+          float snow = hash(floor(uv * vec2(320.0, 180.0)) + fract(uTime * 17.3));
+          float scan = 0.86 + 0.14 * sin(uv.y * 520.0 + uTime * 6.0);
+          float vig = 1.0 - dot((vUv - 0.5) * vec2(1.1, 1.25), (vUv - 0.5) * vec2(1.1, 1.25));
+
+          vec3 baseNoise = mix(vec3(0.04, 0.05, 0.09), uColor * 0.42 + vec3(0.28), snow * 0.72);
+          baseNoise += uColor * syncBar * 0.18;
+          baseNoise *= scan * clamp(vig, 0.25, 1.0);
+
+          // Overlay crisp NO SIGNAL OSD texture
+          vec4 osd = texture2D(uLabelTex, clamp(uv, 0.0, 1.0));
+          vec3 col = mix(baseNoise, osd.rgb, osd.a * 0.95);
+          col = mix(vec3(0.015, 0.02, 0.03), col, beamMask) + uColor * lineFlash * 1.4;
+
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
   }
 
   class ThreeDProjectRoom {
@@ -379,35 +177,71 @@
       if (!this.container) return;
 
       this.config = { ...DEFAULT_CONFIG, ...userConfig };
-      this.projects = this.config.projects.slice(0, 5);
+      const globalStudio = Array.isArray(global.STUDIO_PROJECTS) ? global.STUDIO_PROJECTS : [];
+      this.projects = this._mergeProjects(this.config.projects, globalStudio);
+
       this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       this.isVisible = true;
-      this.insideRoom = false;
-      this.activeIdx = 0;
-      this.hoveredIdx = -1;
       this.rafId = null;
+      this.mode = null;
 
-      this.camState = {
-        yaw: 0.42,
-        pitch: 0.36,
-        targetYaw: 0.42,
-        targetPitch: 0.36,
-        dist: 10.4,
-        targetDist: 10.4,
-        lookY: 1.55,
-        targetLookY: 1.55,
-      };
-      this.drag = { active: false, moved: false, lastX: 0, lastY: 0 };
+      this.sound = global.PortfolioEffects && global.PortfolioEffects.SoundManager
+        ? new global.PortfolioEffects.SoundManager()
+        : null;
 
-      this.ledRenderer = new LedScreenRenderer();
-      if (this.projects[0]) {
-        this.ledRenderer.setProject(this.projects[0]);
-      }
+      this.activeIdx = 0;
+      this.state = 'loading'; // loading | door_closed | intro_running | interactive_360
+      this.introAbort = false;
+      this.cdBusy = false;
+
+      // Device states
+      this.doorOpenProgress = 0;
+      this.doorTargetOpen = 0;
+      this.lampOn = true;
+      this.lampSwitchProgress = 1;
+      this.tvOn = false;
+      this.tvPowerAnim = 0;
+      this.tvGlitch = 0;
+      this.trayOpen = false;
+      this.trayProgress = 0;
+      this.loadedDiscIdx = -1;
+      this.discSpinVel = 0;
+
+      // Media state
+      this.availableVideos = new Set();
+      this.videoMuted = true;
+      this.videoPaused = false;
+      this.activeVideoEl = null;
+      this.activeVideoTex = null;
+      this.videoPool = new Map();
+
+      // Hover & Raycast state
+      this.hoveredTarget = null;
+      this.interactives = [];
+      this.discData = [];
+
+      // Camera transition helper
+      this.camLerp = null;
 
       this._initDOM();
       this._initObserver();
-      this._bindControls();
+      this._bindUIEvents();
       this._bootEngine();
+    }
+
+    _mergeProjects(mainProjects, studioProjects) {
+      if (studioProjects.length) {
+        return studioProjects.map((sp, i) => {
+          const mp = (mainProjects && mainProjects[i]) || {};
+          return { ...mp, ...sp };
+        });
+      }
+      return (mainProjects || []).map((mp, i) => ({
+        ...mp,
+        num: mp.num || String(i + 1).padStart(2, '0'),
+        videoSrc: `/videos/0${i + 1}-${mp.id || 'project'}.mp4`,
+        fallbackFilename: `0${i + 1}-${mp.id || 'project'}.mp4`,
+      }));
     }
 
     _initDOM() {
@@ -417,54 +251,99 @@
           (p, i) => `
           <button class="room-die-btn ${i === 0 ? 'is-active' : ''}" type="button" data-die-idx="${i}">
             <span class="room-die-dot" style="background:${p.color || '#38bdf8'}"></span>
-            <span>${p.num} · ${p.title}</span>
+            <span>CD ${p.num} · ${p.title}</span>
           </button>`
         )
         .join('');
 
       this.container.innerHTML = `
         <div class="room-viewport" id="roomViewport">
-          <canvas class="room-canvas" aria-label="Interactive 3D developer studio room with LED TV and project dice"></canvas>
+          <canvas class="room-canvas" aria-label="Interactive 3D developer studio modeled in Blender"></canvas>
 
           <div class="room-hud-top">
             <div class="room-status" id="roomStatusPill">
-              <span class="room-live-dot"></span>
-              <span id="roomChannelText">LED CH 01 · LogLens</span>
+              <span class="room-live-dot" id="roomStatusDot"></span>
+              <span id="roomChannelText">Loading 3D Studio (.glb)...</span>
             </div>
             <div class="room-cam-actions">
-              <button class="room-cam-btn" id="roomStepBtn" type="button">Step Inside Room →</button>
+              <button class="room-cam-btn" data-cam-preset="free" id="camFreeBtn" type="button" hidden>Free 360°</button>
+              <button class="room-cam-btn" data-cam-preset="desk" id="camDeskBtn" type="button" hidden>Desk Close-Up</button>
+              <button class="room-cam-btn" data-cam-preset="tv" id="camTvBtn" type="button" hidden>TV Focus</button>
+              <button class="room-cam-btn is-accent" id="roomIntroBtn" type="button">Skip Intro ⏭</button>
             </div>
           </div>
 
           <div class="room-tooltip" id="roomTooltip" hidden></div>
 
           <div class="room-entry-prompt" id="roomEntryPrompt">
-            <span>Click anywhere in the 3D room to zoom to the desk · Pick up any Dice to switch the LED Television</span>
+            <button type="button" class="room-entry-cta" id="roomDoorCtaBtn">
+              🚪 Click door to enter Anurag's Studio
+            </button>
           </div>
         </div>
 
         <div class="room-console-bar">
-          <div class="room-dice-tray" role="group" aria-label="Pick up a project dice">
+          <div class="room-dice-tray" role="group" aria-label="Select a project CD to load into the deck">
             ${pills}
           </div>
+
           <div class="room-reel-actions">
+            <button class="btn ghost small" id="roomAudioToggleBtn" type="button" aria-label="Toggle studio sound effects">🔊 Sound: On</button>
+            <button class="btn ghost small" id="tvPlayPauseBtn" type="button" title="Play or Pause TV playback">⏯ Play/Pause</button>
+            <button class="btn ghost small" id="tvMuteBtn" type="button" title="Mute or Unmute TV video">🔇 TV Muted</button>
+            <button class="btn ghost small" id="tvExpandBtn" type="button" title="Expand TV view">⛶ Expand TV</button>
             <button class="btn primary small" id="roomInspectBtn" type="button">Case Study</button>
-            <a class="btn ghost small" id="roomLiveLink" href="#" target="_blank" rel="noopener">Live Demo ↗</a>
-            <a class="btn ghost small" id="roomGitLink" href="#" target="_blank" rel="noopener">GitHub ↗</a>
+            <a class="btn ghost small" id="roomLiveLink" href="#" target="_blank" rel="noopener">Live ↗</a>
           </div>
         </div>
+
+        <dialog id="studioTheaterDialog" class="memory-dialog" aria-labelledby="studioTheaterTitle">
+          <div class="dialog-head">
+            <h2 id="studioTheaterTitle">LED TV Monitor</h2>
+            <button class="icon-btn" id="closeStudioTheater" type="button" aria-label="Close TV monitor modal">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="dialog-body">
+            <div class="studio-theater-stage" id="studioTheaterStage"></div>
+            <div class="memory-meta-row">
+              <div>
+                <span class="eyebrow" id="studioTheaterBadge">CH 01</span>
+                <p id="studioTheaterSub" class="memory-caption-text"></p>
+              </div>
+              <div class="memory-nav-btns">
+                <a class="btn ghost small" id="studioTheaterLive" href="#" target="_blank" rel="noopener">Live Demo ↗</a>
+                <a class="btn ghost small" id="studioTheaterGit" href="#" target="_blank" rel="noopener">GitHub ↗</a>
+              </div>
+            </div>
+          </div>
+        </dialog>
       `;
 
       this.viewport = this.container.querySelector('#roomViewport');
       this.canvas = this.container.querySelector('.room-canvas');
-      this.stepBtn = this.container.querySelector('#roomStepBtn');
-      this.entryPrompt = this.container.querySelector('#roomEntryPrompt');
-      this.tooltip = this.container.querySelector('#roomTooltip');
+      this.statusDot = this.container.querySelector('#roomStatusDot');
       this.channelText = this.container.querySelector('#roomChannelText');
+      this.tooltip = this.container.querySelector('#roomTooltip');
+      this.entryPrompt = this.container.querySelector('#roomEntryPrompt');
+      this.doorCtaBtn = this.container.querySelector('#roomDoorCtaBtn');
+      this.introBtn = this.container.querySelector('#roomIntroBtn');
+      this.camBtns = Array.from(this.container.querySelectorAll('[data-cam-preset]'));
+      this.dieBtns = Array.from(this.container.querySelectorAll('.room-die-btn'));
+      this.audioToggleBtn = this.container.querySelector('#roomAudioToggleBtn');
+      this.tvPlayPauseBtn = this.container.querySelector('#tvPlayPauseBtn');
+      this.tvMuteBtn = this.container.querySelector('#tvMuteBtn');
+      this.tvExpandBtn = this.container.querySelector('#tvExpandBtn');
       this.inspectBtn = this.container.querySelector('#roomInspectBtn');
       this.liveLink = this.container.querySelector('#roomLiveLink');
-      this.gitLink = this.container.querySelector('#roomGitLink');
-      this.dieBtns = Array.from(this.container.querySelectorAll('.room-die-btn'));
+      this.theaterDialog = this.container.querySelector('#studioTheaterDialog');
+      this.theaterTitle = this.container.querySelector('#studioTheaterTitle');
+      this.theaterStage = this.container.querySelector('#studioTheaterStage');
+      this.theaterBadge = this.container.querySelector('#studioTheaterBadge');
+      this.theaterSub = this.container.querySelector('#studioTheaterSub');
+      this.theaterLive = this.container.querySelector('#studioTheaterLive');
+      this.theaterGit = this.container.querySelector('#studioTheaterGit');
+      this.closeTheaterBtn = this.container.querySelector('#closeStudioTheater');
 
       this._syncMetaBar(0);
     }
@@ -473,7 +352,6 @@
       const p = this.projects[idx];
       if (!p) return;
       this.activeIdx = idx;
-      if (this.channelText) this.channelText.textContent = `LED CH ${p.num} · ${p.title}`;
       this.dieBtns.forEach((btn, i) => btn.classList.toggle('is-active', i === idx));
       if (this.liveLink) {
         if (p.live) {
@@ -483,27 +361,15 @@
           this.liveLink.style.display = 'none';
         }
       }
-      if (this.gitLink) {
-        this.gitLink.href = p.github || 'https://github.com/Anurag-tiwaricodes';
+      if (this.channelText && this.state === 'interactive_360') {
+        const tvState = this.tvOn ? `TV CH ${p.num} · ${p.title}` : 'TV Standby · Click Power/Remote';
+        this.channelText.textContent = tvState;
       }
-    }
-
-    _setRoomFocus(inside) {
-      this.insideRoom = inside;
-      if (inside) {
-        this.camState.targetYaw = 0.03;
-        this.camState.targetPitch = 0.16;
-        this.camState.targetDist = 6.35;
-        this.camState.targetLookY = 2.02;
-        if (this.stepBtn) this.stepBtn.textContent = '← Overview';
-        if (this.entryPrompt) this.entryPrompt.classList.add('is-hidden');
-      } else {
-        this.camState.targetYaw = 0.42;
-        this.camState.targetPitch = 0.36;
-        this.camState.targetDist = 10.4;
-        this.camState.targetLookY = 1.55;
-        if (this.stepBtn) this.stepBtn.textContent = 'Step Inside Room →';
-        if (this.entryPrompt) this.entryPrompt.classList.remove('is-hidden');
+      if (this.statusDot) {
+        this.statusDot.style.background = this.tvOn ? '#22c55e' : '#f59e0b';
+        this.statusDot.style.boxShadow = this.tvOn
+          ? '0 0 10px rgba(34, 197, 94, 0.85)'
+          : '0 0 8px rgba(245, 158, 11, 0.75)';
       }
     }
 
@@ -512,7 +378,8 @@
       this.io = new IntersectionObserver(
         entries => {
           this.isVisible = entries[0].isIntersecting;
-          if (this.isVisible && !this.rafId && this.mode) {
+          if (this.isVisible && !this.rafId && this.mode === 'webgl') {
+            this._lastTime = performance.now();
             this._startLoop();
           } else if (!this.isVisible && this.rafId) {
             cancelAnimationFrame(this.rafId);
@@ -524,20 +391,87 @@
       this.io.observe(this.container);
     }
 
-    _bindControls() {
-      if (this.stepBtn) {
-        this.stepBtn.addEventListener('click', e => {
+    _bindUIEvents() {
+      if (this.doorCtaBtn) {
+        this.doorCtaBtn.addEventListener('click', e => {
           e.stopPropagation();
-          this._setRoomFocus(!this.insideRoom);
+          if (this.sound) this.sound.unlock();
+          if (this.state === 'door_closed') {
+            this.runCinematicIntro();
+          }
         });
       }
 
-      this.dieBtns.forEach((btn, i) => {
+      if (this.introBtn) {
+        this.introBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          if (this.sound) this.sound.unlock();
+          if (this.state === 'interactive_360') {
+            this.replayIntro();
+          } else {
+            this.skipIntro();
+          }
+        });
+      }
+
+      this.camBtns.forEach(btn => {
         btn.addEventListener('click', () => {
-          if (!this.insideRoom) this._setRoomFocus(true);
-          this.selectDice(i);
+          this.setCameraPreset(btn.dataset.camPreset);
         });
       });
+
+      this.dieBtns.forEach((btn, i) => {
+        btn.addEventListener('click', () => {
+          if (this.sound) this.sound.unlock();
+          if (this.state === 'door_closed' || this.state === 'intro_running') {
+            this.skipIntro(i);
+            return;
+          }
+          this.swapToCD(i);
+        });
+      });
+
+      if (this.audioToggleBtn) {
+        this.audioToggleBtn.addEventListener('click', () => {
+          if (!this.sound) return;
+          const m = this.sound.setMuted(!this.sound.muted);
+          this.audioToggleBtn.textContent = m ? '🔇 Sound: Off' : '🔊 Sound: On';
+        });
+      }
+
+      if (this.tvPlayPauseBtn) {
+        this.tvPlayPauseBtn.addEventListener('click', () => {
+          if (!this.tvOn) {
+            this.toggleTVPower(true);
+            return;
+          }
+          this.videoPaused = !this.videoPaused;
+          if (this.activeVideoEl) {
+            if (this.videoPaused) this.activeVideoEl.pause();
+            else this.activeVideoEl.play().catch(() => {});
+          }
+          this.tvPlayPauseBtn.textContent = this.videoPaused ? '▶ Resume' : '⏯ Play/Pause';
+        });
+      }
+
+      if (this.tvMuteBtn) {
+        this.tvMuteBtn.addEventListener('click', () => {
+          this.videoMuted = !this.videoMuted;
+          if (this.activeVideoEl) this.activeVideoEl.muted = this.videoMuted;
+          this.tvMuteBtn.textContent = this.videoMuted ? '🔇 TV Muted' : '🔊 TV Unmuted';
+        });
+      }
+
+      if (this.tvExpandBtn) {
+        this.tvExpandBtn.addEventListener('click', () => this._openTheaterModal());
+      }
+
+      if (this.closeTheaterBtn && this.theaterDialog) {
+        this.closeTheaterBtn.addEventListener('click', () => this._closeTheaterModal());
+        this.theaterDialog.addEventListener('click', e => {
+          if (e.target === this.theaterDialog) this._closeTheaterModal();
+        });
+      }
 
       if (this.inspectBtn) {
         this.inspectBtn.addEventListener('click', () => {
@@ -549,349 +483,996 @@
       }
     }
 
-    async _bootEngine() {
-      const THREE = await loadThreeModule();
-      if (THREE) {
-        this.THREE = THREE;
-        this.mode = 'webgl';
-        this._setupThreeRoom();
-      } else {
-        this.mode = '2d';
-        this._setupFallback2D();
-      }
-      this._render(0);
-      if (this.isVisible) {
-        this._startLoop();
+    async _fetchAvailableVideos() {
+      const candidates = ['public/videos/manifest.json', 'videos/manifest.json'];
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { cache: 'no-store' });
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.files)) {
+              data.files.forEach(f => this.availableVideos.add(f));
+              this._videoBasePrefix = url.replace('manifest.json', '');
+              return;
+            }
+          }
+        } catch (e) {}
       }
     }
 
-    _setupThreeRoom() {
+    async _resolveAssetUrl(candidates) {
+      for (const url of candidates) {
+        try {
+          const res = await fetch(url, { method: 'HEAD' });
+          if (res.ok) return url;
+        } catch (e) {}
+      }
+      return candidates[0];
+    }
+
+    async _bootEngine() {
+      const stack = await loadThreeStack();
+      if (!stack) {
+        if (this.channelText) this.channelText.textContent = 'WebGL / Three.js unavailable';
+        return;
+      }
+      Object.assign(this, stack);
       const THREE = this.THREE;
-      const renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+
+      const renderer = new THREE.WebGLRenderer({
+        canvas: this.canvas,
+        antialias: true,
+        powerPreference: 'high-performance',
+      });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.06;
       if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
       this.renderer = renderer;
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color('#090d16');
-      scene.fog = new THREE.Fog('#090d16', 14, 28);
+      scene.fog = new THREE.Fog('#090d16', 10, 24);
       this.scene = scene;
 
-      const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 60);
+      // Subtle PBR reflection environment via PMREM RoomEnvironment (zero external .hdr needed)
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      this.pmrem = pmrem;
+      this.envRT = pmrem.fromScene(new this.RoomEnvironment(), 0.04);
+      scene.environment = this.envRT.texture;
+      if ('environmentIntensity' in scene) scene.environmentIntensity = 0.58;
+
+      const camera = new THREE.PerspectiveCamera(48, 16 / 9, 0.08, 45);
+      camera.position.set(0.45, 1.48, 3.95);
       this.camera = camera;
 
-      // Studio lighting
-      const hemi = new THREE.HemisphereLight('#dbeafe', '#1e293b', 0.9);
-      scene.add(hemi);
+      const controls = new this.OrbitControls(camera, this.canvas);
+      controls.target.set(0.0, 1.24, 2.26);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.065;
+      // Full unrestricted 360 horizontal orbit in Free mode
+      controls.minAzimuthAngle = -Infinity;
+      controls.maxAzimuthAngle = Infinity;
+      controls.minPolarAngle = 0.22;
+      controls.maxPolarAngle = Math.PI * 0.495;
+      controls.minDistance = 0.58;
+      controls.maxDistance = 2.75;
+      controls.enabled = false;
+      controls.update();
+      this.controls = controls;
 
-      const keyLight = new THREE.DirectionalLight('#f8fafc', 1.25);
-      keyLight.position.set(4.5, 7.5, 5.5);
-      keyLight.castShadow = true;
-      keyLight.shadow.mapSize.set(1024, 1024);
-      scene.add(keyLight);
+      this._setupLights();
 
-      const activeColor = (this.projects[0] && this.projects[0].color) || '#38bdf8';
-      this.tvLight = new THREE.PointLight(activeColor, 2.8, 9);
-      this.tvLight.position.set(0, 2.35, -0.9);
-      scene.add(this.tvLight);
+      const gltfLoader = new this.GLTFLoader();
+      const dracoLoader = new this.DRACOLoader();
+      dracoLoader.setDecoderPath('https://cdn.jsdelivr.net/npm/three@0.164.0/examples/jsm/libs/draco/gltf/');
+      gltfLoader.setDRACOLoader(dracoLoader);
+      this.dracoLoader = dracoLoader;
 
-      const lampLight = new THREE.PointLight('#fbbf24', 1.2, 6.5);
-      lampLight.position.set(-2.9, 2.6, -1.2);
-      scene.add(lampLight);
-
-      // Room Floor & Architectural Walls
-      const floorGeo = new THREE.PlaneGeometry(14, 12);
-      const floorMat = new THREE.MeshStandardMaterial({ color: '#111827', roughness: 0.78, metalness: 0.12 });
-      const floor = new THREE.Mesh(floorGeo, floorMat);
-      floor.rotation.x = -Math.PI / 2;
-      floor.receiveShadow = true;
-      scene.add(floor);
-
-      const grid = new THREE.GridHelper(12, 18, '#1e293b', '#172033');
-      grid.position.y = 0.01;
-      scene.add(grid);
-
-      const wallMat = new THREE.MeshStandardMaterial({ color: '#141b2d', roughness: 0.88 });
-      const backWall = new THREE.Mesh(new THREE.BoxGeometry(10.5, 5.6, 0.25), wallMat);
-      backWall.position.set(0, 2.8, -2.55);
-      backWall.receiveShadow = true;
-      scene.add(backWall);
-
-      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 5.6, 8.2), wallMat);
-      leftWall.position.set(-5.15, 2.8, 1.45);
-      leftWall.receiveShadow = true;
-      scene.add(leftWall);
-
-      // Acoustic timber slats behind TV
-      const slatMat = new THREE.MeshStandardMaterial({ color: '#272024', roughness: 0.7 });
-      for (let i = -8; i <= 8; i++) {
-        const slat = new THREE.Mesh(new THREE.BoxGeometry(0.14, 4.4, 0.08), slatMat);
-        slat.position.set(i * 0.42, 2.5, -2.38);
-        scene.add(slat);
-      }
-
-      // Studio Desk
-      const deskMat = new THREE.MeshStandardMaterial({ color: '#292524', roughness: 0.55, metalness: 0.08 });
-      const deskTop = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.18, 2.5), deskMat);
-      deskTop.position.set(0, 1.15, -0.75);
-      deskTop.castShadow = true;
-      deskTop.receiveShadow = true;
-      scene.add(deskTop);
-
-      const legMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.4, metalness: 0.6 });
-      [
-        [-2.85, 0.57, -1.75],
-        [2.85, 0.57, -1.75],
-        [-2.85, 0.57, 0.25],
-        [2.85, 0.57, 0.25],
-      ].forEach(([lx, ly, lz]) => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.14, 1.14, 0.14), legMat);
-        leg.position.set(lx, ly, lz);
-        leg.castShadow = true;
-        scene.add(leg);
-      });
-
-      // Warm studio desk lamp on left
-      const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.24, 0.08, 16), legMat);
-      lampBase.position.set(-2.6, 1.28, -1.35);
-      scene.add(lampBase);
-      const lampStem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.95, 10), legMat);
-      lampStem.position.set(-2.6, 1.76, -1.35);
-      scene.add(lampStem);
-      const lampShade = new THREE.Mesh(
-        new THREE.ConeGeometry(0.26, 0.3, 16),
-        new THREE.MeshStandardMaterial({ color: '#fbbf24', emissive: '#f59e0b', emissiveIntensity: 0.65 })
-      );
-      lampShade.position.set(-2.45, 2.25, -1.3);
-      lampShade.rotation.z = -0.35;
-      scene.add(lampShade);
-
-      // Large Widescreen LED Television elevated cleanly above the docked Dice
-      const tvGroup = new THREE.Group();
-      tvGroup.position.set(0, 2.9, -1.78);
-      scene.add(tvGroup);
-
-      // LED Ambient Backlight Halo Frame
-      this.ledHaloMat = new THREE.MeshBasicMaterial({ color: activeColor, transparent: true, opacity: 0.42 });
-      const haloMesh = new THREE.Mesh(new THREE.PlaneGeometry(4.45, 2.52), this.ledHaloMat);
-      haloMesh.position.z = -0.14;
-      tvGroup.add(haloMesh);
-
-      // Bezel + Stand
-      const bezelMat = new THREE.MeshStandardMaterial({ color: '#0f172a', roughness: 0.35, metalness: 0.65 });
-      const bezel = new THREE.Mesh(new THREE.BoxGeometry(4.18, 2.36, 0.14), bezelMat);
-      bezel.castShadow = true;
-      tvGroup.add(bezel);
-
-      const tvNeck = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.72, 0.12), bezelMat);
-      tvNeck.position.set(0, -1.36, -0.02);
-      tvGroup.add(tvNeck);
-      const tvFoot = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 0.52), bezelMat);
-      tvFoot.position.set(0, -1.68, 0.08);
-      tvGroup.add(tvFoot);
-
-      // Live Dynamic LED Screen Mesh
-      this.ledTexture = new THREE.CanvasTexture(this.ledRenderer.canvas);
-      if (THREE.SRGBColorSpace) this.ledTexture.colorSpace = THREE.SRGBColorSpace;
-      const screenMat = new THREE.MeshBasicMaterial({ map: this.ledTexture });
-      const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.96, 2.18), screenMat);
-      screenMesh.position.z = 0.078;
-      tvGroup.add(screenMesh);
-
-      // Console Dock Pedestal (where Minecraft project dice locks onto)
-      this.dockPos = new THREE.Vector3(0, 1.25, -0.32);
-      const dockBase = new THREE.Mesh(
-        new THREE.BoxGeometry(0.92, 0.08, 0.92),
-        new THREE.MeshStandardMaterial({ color: '#1e293b', roughness: 0.35, metalness: 0.7 })
-      );
-      dockBase.position.copy(this.dockPos);
-      scene.add(dockBase);
-
-      this.dockGlowMat = new THREE.MeshBasicMaterial({ color: activeColor, transparent: true, opacity: 0.78 });
-      const dockRing = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.095, 0.76), this.dockGlowMat);
-      dockRing.position.copy(this.dockPos);
-      scene.add(dockRing);
-
-      // Expanding pulse ring on dice landing
-      this.pulseMat = new THREE.MeshBasicMaterial({ color: activeColor, transparent: true, opacity: 0, side: THREE.DoubleSide });
-      this.pulseRing = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.54, 4), this.pulseMat);
-      this.pulseRing.rotation.x = -Math.PI / 2;
-      this.pulseRing.rotation.z = Math.PI / 4;
-      this.pulseRing.position.set(this.dockPos.x, 1.31, this.dockPos.z);
-      scene.add(this.pulseRing);
-
-      // 5 Voxel Project Dice sitting on the Desk Rack (and Dice 0 starting in the Dock!)
-      const rackSlots = [
-        new THREE.Vector3(-2.15, 1.51, -0.15),
-        new THREE.Vector3(-1.35, 1.51, -0.15),
-        new THREE.Vector3(1.35, 1.51, -0.15),
-        new THREE.Vector3(2.15, 1.51, -0.15),
-        new THREE.Vector3(2.15, 1.51, -0.88),
-      ];
-      this.dockSlotPos = new THREE.Vector3(0, 1.57, -0.32);
-
-      const wireGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(0.62, 0.62, 0.62));
-      this.wireMat = new THREE.LineBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0.92 });
-      this.hoverWire = new THREE.LineSegments(wireGeo, this.wireMat);
-      this.hoverWire.visible = false;
-      scene.add(this.hoverWire);
-
-      this.diceObjs = this.projects.map((proj, idx) => {
-        const tex = makeVoxelTexture(THREE, proj, idx);
-        const geo = new THREE.BoxGeometry(0.54, 0.54, 0.54);
-        const mat = new THREE.MeshStandardMaterial({
-          map: tex,
-          roughness: 0.36,
-          metalness: 0.25,
-          emissive: new THREE.Color(proj.color || '#38bdf8'),
-          emissiveIntensity: idx === 0 ? 0.22 : 0.05,
-        });
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.castShadow = true;
-        mesh.receiveShadow = true;
-        mesh.userData.diceIndex = idx;
-
-        const home = rackSlots[idx] || new THREE.Vector3(idx - 2, 1.51, -0.15);
-        const startPos = idx === 0 ? this.dockSlotPos.clone() : home.clone();
-        mesh.position.copy(startPos);
-        scene.add(mesh);
-
-        return {
-          idx,
-          mesh,
-          homePos: home,
-          fromPos: startPos.clone(),
-          toPos: startPos.clone(),
-          animT: 1,
-          inDock: idx === 0,
+      try {
+        await this._fetchAvailableVideos();
+        const loadModelWithFallback = async candidates => {
+          for (let i = 0; i < candidates.length; i++) {
+            try {
+              return await gltfLoader.loadAsync(candidates[i]);
+            } catch (e) {
+              if (i === candidates.length - 1) throw e;
+            }
+          }
+          return null;
         };
-      });
+        const [roomGltf, charGltf] = await Promise.all([
+          loadModelWithFallback(['public/models/studio_room.glb', '/models/studio_room.glb']),
+          loadModelWithFallback(['public/models/character.glb', '/models/character.glb']),
+        ]);
 
-      this.raycaster = new THREE.Raycaster();
-      this.pointerNDC = new THREE.Vector2();
+        this._mountStudioRoom(roomGltf);
+        this._mountCharacter(charGltf);
+        this._bindPointerEvents();
 
-      this._bindThreeEvents();
-      this._resizeThree();
+        this.mode = 'webgl';
+        this._resizeThree();
+        this._enterClosedDoorState();
+
+        if (this.reducedMotion) {
+          this.skipIntro(0);
+        }
+
+        this._lastTime = performance.now();
+        if (this.isVisible) this._startLoop();
+      } catch (err) {
+        if (this.channelText) this.channelText.textContent = 'Failed loading studio GLB models';
+        console.error('ThreeDProjectRoom GLB boot error:', err);
+      }
     }
 
-    _bindThreeEvents() {
+    _setupLights() {
+      const THREE = this.THREE;
+      const hemi = new THREE.HemisphereLight('#cbd5e1', '#182032', 0.45);
+      this.scene.add(hemi);
+
+      // Exterior hallway fill light (outside door in State 0)
+      const hallLight = new THREE.PointLight('#93c5fd', 3.4, 5.2, 1.4);
+      hallLight.position.set(0.32, 2.08, 3.35);
+      this.scene.add(hallLight);
+
+      // Warm interior doorway spill light (visible through frosted door window when closed)
+      const doorwayWarm = new THREE.PointLight('#ffcf96', 2.2, 4.2, 1.4);
+      doorwayWarm.position.set(0.0, 1.65, 1.75);
+      this.scene.add(doorwayWarm);
+
+      // Architectural ceiling linear fixture inside studio
+      const ceilingLight = new THREE.PointLight('#fff1e0', 5.8, 9.5, 1.3);
+      ceilingLight.position.set(0.0, 2.52, -0.35);
+      ceilingLight.castShadow = true;
+      ceilingLight.shadow.mapSize.set(1024, 1024);
+      ceilingLight.shadow.bias = -0.0015;
+      this.scene.add(ceilingLight);
+      this.ceilingLight = ceilingLight;
+
+      // Desk Study Lamp SpotLight (toggled ON/OFF by Lamp_Switch!)
+      const lampSpot = new THREE.SpotLight('#ffd699', 8.5, 4.5, Math.PI * 0.36, 0.58, 1.35);
+      lampSpot.position.set(-0.50, 1.18, -1.50);
+      lampSpot.target.position.set(-0.02, 0.75, -1.30);
+      lampSpot.castShadow = true;
+      lampSpot.shadow.mapSize.set(1024, 1024);
+      lampSpot.shadow.bias = -0.001;
+      this.scene.add(lampSpot);
+      this.scene.add(lampSpot.target);
+      this.lampSpot = lampSpot;
+
+      // Ambient TV screen bounce light
+      const tvBounce = new THREE.PointLight('#38bdf8', 0.0, 3.2, 1.5);
+      tvBounce.position.set(-0.10, 1.24, -1.30);
+      this.scene.add(tvBounce);
+      this.tvBounce = tvBounce;
+    }
+
+    _mountStudioRoom(roomGltf) {
+      const THREE = this.THREE;
+      const root = roomGltf.scene;
+      this.roomRoot = root;
+      this.scene.add(root);
+
+      root.traverse(obj => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          // Slightly dial shadow bias cleanly on glass/walls
+          if (obj.name.includes('Glass') || obj.name.includes('TV_Screen')) {
+            obj.castShadow = false;
+          }
+        }
+      });
+
+      this.doorPivot = root.getObjectByName('Door_Pivot');
+      this.studioDoor = root.getObjectByName('Studio_Door');
+      this.doorHandle = root.getObjectByName('Door_Handle');
+      this.lampBase = root.getObjectByName('Desk_Lamp_Base');
+      this.lampSwitch = root.getObjectByName('Lamp_Switch');
+      this.lampBulb = root.getObjectByName('Lamp_Bulb');
+      this.tvScreen = root.getObjectByName('TV_Screen');
+      this.tvPowerBtn = root.getObjectByName('TV_Power_Btn');
+      this.tvStatusLed = root.getObjectByName('TV_Status_LED');
+      this.tvRemote = root.getObjectByName('TV_Remote');
+      this.cdDeck = root.getObjectByName('CD_Player_Deck');
+      this.cdTray = root.getObjectByName('CD_Tray');
+
+      if (this.lampBulb && this.lampBulb.material) {
+        this.lampBulb.material = this.lampBulb.material.clone();
+        this.lampBulbOnIntensity = this.lampBulb.material.emissiveIntensity || 4.5;
+      }
+
+      if (this.tvStatusLed && this.tvStatusLed.material) {
+        this.tvStatusLed.material = this.tvStatusLed.material.clone();
+      }
+
+      if (this.tvRemote) {
+        this.remoteHomePos = this.tvRemote.position.clone();
+        this.remoteHomeQuat = this.tvRemote.quaternion.clone();
+      }
+
+      if (this.cdTray) {
+        this.trayClosedPos = this.cdTray.position.clone();
+        // Local +Z slides the tray forward cleanly out of CD_Player_Deck
+        this.trayOpenPos = this.trayClosedPos.clone().add(new THREE.Vector3(0, 0, 0.155));
+      }
+
+      // Create GLSL Shader fallback & Standby Material for TV_Screen
+      this.tvOffMat = new THREE.MeshStandardMaterial({
+        color: '#060910',
+        roughness: 0.16,
+        metalness: 0.18,
+      });
+      this.noSignalLabelTex = createNoSignalLabelTexture(THREE, this.projects[0]);
+      this.tvStaticMat = createStaticShaderMaterial(THREE, this.projects[0] && this.projects[0].color, this.noSignalLabelTex);
+      if (this.tvScreen) {
+        this.tvScreen.material = this.tvOffMat;
+      }
+
+      // Register Interactive Hit Targets & CD Disc/Case Data
+      const registerTarget = (node, kind, label, extra = {}) => {
+        if (!node) return;
+        node.traverse(child => {
+          if (child.isMesh) {
+            child.userData.interact = { kind, label, root: node, ...extra };
+            this.interactives.push(child);
+          }
+        });
+      };
+
+      registerTarget(this.doorPivot, 'door', 'Click door to toggle / enter studio');
+      registerTarget(this.lampSwitch, 'lamp', 'Toggle Desk Lamp Switch');
+      registerTarget(this.lampBase, 'lamp', 'Toggle Desk Lamp');
+      registerTarget(this.lampBulb, 'lamp', 'Toggle Desk Lamp');
+      registerTarget(this.tvPowerBtn, 'tv_power', 'TV Power Button');
+      registerTarget(this.tvRemote, 'tv_power', 'Aim TV Remote (Power)');
+      registerTarget(this.cdDeck, 'cd_eject', 'Eject / Close CD Tray');
+
+      this.discData = this.projects.map((p, idx) => {
+        const nStr = String(idx + 1).padStart(2, '0');
+        const caseObj = root.getObjectByName(p.caseNode || `CD_Case_${nStr}`);
+        const discObj = root.getObjectByName(p.discNode || `CD_Disc_${nStr}`);
+        const entry = {
+          idx,
+          project: p,
+          caseObj,
+          discObj,
+          homePos: discObj ? discObj.position.clone() : new THREE.Vector3(),
+          homeQuat: discObj ? discObj.quaternion.clone() : new THREE.Quaternion(),
+          hoverAmt: 0,
+        };
+        registerTarget(caseObj, 'cd', `Play CD ${p.num}: ${p.title}`, { idx });
+        registerTarget(discObj, 'cd', `Play CD ${p.num}: ${p.title}`, { idx });
+        return entry;
+      });
+
+      this._applyLampState(true);
+      this._applyTVLed(false);
+    }
+
+    _mountCharacter(charGltf) {
+      const THREE = this.THREE;
+      const charRoot = charGltf.scene;
+      this.charRoot = charRoot;
+      this.scene.add(charRoot);
+
+      charRoot.traverse(obj => {
+        if (obj.isMesh || obj.isSkinnedMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+          obj.frustumCulled = false;
+        }
+      });
+
+      this.mixer = new THREE.AnimationMixer(charRoot);
+      this.clips = {};
+      this.actions = {};
+      (charGltf.animations || []).forEach(clip => {
+        const act = this.mixer.clipAction(clip);
+        this.clips[clip.name] = clip;
+        this.actions[clip.name] = act;
+        if (clip.name === 'LookAround' || clip.name === 'PickUp') {
+          act.setLoop(THREE.LoopOnce);
+          act.clampWhenFinished = true;
+        } else {
+          act.setLoop(THREE.LoopRepeat);
+        }
+      });
+      this.activeAction = null;
+      this._playCharAction('Idle', 0.01);
+    }
+
+    _playCharAction(name, fadeSec = 0.35, timeScale = 1.0) {
+      if (!this.actions) return;
+      const next = this.actions[name];
+      if (!next) return;
+      next.enabled = true;
+      next.setEffectiveTimeScale(timeScale);
+      next.setEffectiveWeight(1.0);
+      next.reset();
+      next.play();
+      if (this.activeAction && this.activeAction !== next) {
+        this.activeAction.crossFadeTo(next, fadeSec, true);
+      }
+      this.activeAction = next;
+    }
+
+    _enterClosedDoorState() {
+      this.state = 'door_closed';
+      this.introAbort = true;
+      this.doorTargetOpen = 0;
+      this.doorOpenProgress = 0;
+      if (this.doorPivot) this.doorPivot.rotation.y = 0;
+
+      // Reset TV, remote, and all CDs cleanly back to home cases
+      this._forceStopVideo();
+      this.tvOn = false;
+      this.tvPowerAnim = 0;
+      if (this.tvScreen) this.tvScreen.material = this.tvOffMat;
+      if (this.tvBounce) this.tvBounce.intensity = 0;
+      this._applyTVLed(false);
+
+      this.trayOpen = false;
+      this.trayProgress = 0;
+      if (this.cdTray && this.trayClosedPos) this.cdTray.position.copy(this.trayClosedPos);
+
+      this.loadedDiscIdx = -1;
+      this.discData.forEach(d => {
+        if (d.discObj) {
+          d.discObj.position.copy(d.homePos);
+          d.discObj.quaternion.copy(d.homeQuat);
+        }
+      });
+      if (this.tvRemote && this.remoteHomePos) {
+        this.tvRemote.position.copy(this.remoteHomePos);
+        this.tvRemote.quaternion.copy(this.remoteHomeQuat);
+      }
+
+      // Position character just outside closed doorway facing studio interior
+      if (this.charRoot) {
+        this.charRoot.position.set(-0.36, 0.0, 2.86);
+        this.charRoot.rotation.y = Math.PI - 0.18;
+        this._playCharAction('Idle', 0.1);
+      }
+
+      if (this.controls) this.controls.enabled = false;
+      this.camera.position.set(0.42, 1.46, 4.02);
+      if (this.controls) this.controls.target.set(0.0, 1.24, 2.26);
+      this.camera.lookAt(0.0, 1.24, 2.26);
+      this.camLerp = null;
+
+      if (this.entryPrompt) this.entryPrompt.classList.remove('is-hidden');
+      if (this.introBtn) {
+        this.introBtn.textContent = 'Skip Intro ⏭';
+        this.introBtn.hidden = false;
+      }
+      this.camBtns.forEach(b => (b.hidden = true));
+      if (this.channelText) this.channelText.textContent = 'Door Closed · Click to Enter Studio';
+    }
+
+    _tweenValue(durationMs, onUpdate, checkAbort = true) {
+      return new Promise(resolve => {
+        const start = performance.now();
+        const step = now => {
+          if (checkAbort && this.introAbort) {
+            resolve(false);
+            return;
+          }
+          const t = Math.min(1, (now - start) / durationMs);
+          onUpdate(t);
+          if (t < 1) {
+            requestAnimationFrame(step);
+          } else {
+            resolve(true);
+          }
+        };
+        requestAnimationFrame(step);
+      });
+    }
+
+    _sleep(ms, checkAbort = true) {
+      return new Promise(resolve => {
+        const start = performance.now();
+        const wait = now => {
+          if (checkAbort && this.introAbort) {
+            resolve(false);
+            return;
+          }
+          if (now - start >= ms) resolve(true);
+          else requestAnimationFrame(wait);
+        };
+        requestAnimationFrame(wait);
+      });
+    }
+
+    async runCinematicIntro() {
+      if (this.state === 'intro_running') return;
+      this.state = 'intro_running';
+      this.introAbort = false;
+
+      if (this.entryPrompt) this.entryPrompt.classList.add('is-hidden');
+      if (this.channelText) this.channelText.textContent = 'Entering Studio...';
+
+      // --- STATE 1: Door opens + Character Walks inside ---
+      if (this.sound) this.sound.play('doorOpen');
+      this.doorTargetOpen = 1;
+      this._playCharAction('Walk', 0.25, 1.08);
+
+      const startCharPos = new this.THREE.Vector3(-0.36, 0.0, 2.86);
+      const midCharPos = new this.THREE.Vector3(0.0, 0.0, 1.55);
+      const deskStandPos = new this.THREE.Vector3(-0.22, 0.0, -0.45);
+      const camStart = this.camera.position.clone();
+      const camDoorFollow = new this.THREE.Vector3(0.62, 1.58, 1.72);
+      const tgtStart = this.controls.target.clone();
+      const tgtRoom = new this.THREE.Vector3(-0.08, 1.15, -1.15);
+
+      const ok1 = await this._tweenValue(2600, t => {
+        const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        if (this.charRoot) {
+          if (t < 0.42) {
+            const lt = t / 0.42;
+            this.charRoot.position.lerpVectors(startCharPos, midCharPos, lt);
+            this.charRoot.rotation.y = Math.PI - 0.18 * (1 - lt);
+          } else {
+            const lt = (t - 0.42) / 0.58;
+            this.charRoot.position.lerpVectors(midCharPos, deskStandPos, lt);
+            this.charRoot.rotation.y = Math.PI + 0.12 * lt;
+          }
+        }
+        this.camera.position.lerpVectors(camStart, camDoorFollow, e);
+        this.controls.target.lerpVectors(tgtStart, tgtRoom, e);
+        this.camera.lookAt(this.controls.target);
+      });
+      if (!ok1) return;
+
+      // --- STATE 2: LookAround ---
+      if (this.channelText) this.channelText.textContent = 'Checking studio setup...';
+      this._playCharAction('LookAround', 0.35);
+      const camInspect = new this.THREE.Vector3(0.75, 1.48, 0.25);
+      const camFrom2 = this.camera.position.clone();
+      const ok2 = await this._tweenValue(1900, t => {
+        const e = 1 - Math.pow(1 - t, 3);
+        this.camera.position.lerpVectors(camFrom2, camInspect, e);
+        this.camera.lookAt(this.controls.target);
+      });
+      if (!ok2) return;
+
+      // --- STATE 3: Picks up Remote & Powers ON TV ---
+      if (this.channelText) this.channelText.textContent = 'Powering on LED TV...';
+      this._playCharAction('PickUp', 0.3);
+
+      const camRemotePos = new this.THREE.Vector3(0.68, 1.42, 0.12);
+      const camFrom3 = this.camera.position.clone();
+      const ok3 = await this._tweenValue(650, t => {
+        const e = 1 - Math.pow(1 - t, 3);
+        this.camera.position.lerpVectors(camFrom3, camRemotePos, e);
+        this.camera.lookAt(this.controls.target);
+      });
+      if (!ok3) return;
+
+      // Lift remote gently toward aiming hand
+      if (this.tvRemote && this.remoteHomePos) {
+        const aimPos = new this.THREE.Vector3(-0.08, 1.12, -0.78);
+        const aimQuat = new this.THREE.Quaternion().setFromEuler(new this.THREE.Euler(-0.35, -0.35, 0.1));
+        await this._tweenValue(460, t => {
+          const e = 1 - Math.pow(1 - t, 3);
+          this.tvRemote.position.lerpVectors(this.remoteHomePos, aimPos, e);
+          this.tvRemote.position.y += Math.sin(t * Math.PI) * 0.08;
+          this.tvRemote.quaternion.slerpQuaternions(this.remoteHomeQuat, aimQuat, e);
+        });
+        if (this.introAbort) return;
+
+        if (this.sound) this.sound.play('remoteClick');
+        await this._sleep(140);
+        if (this.introAbort) return;
+        this.toggleTVPower(true);
+
+        // Set remote back down cleanly
+        await this._tweenValue(420, t => {
+          const e = 1 - Math.pow(1 - t, 2);
+          this.tvRemote.position.lerpVectors(aimPos, this.remoteHomePos, e);
+          this.tvRemote.quaternion.slerpQuaternions(aimQuat, this.remoteHomeQuat, e);
+        });
+        if (this.introAbort) return;
+      }
+
+      // --- STATE 4: Insert CD_Disc_01 into CD_Tray ---
+      if (this.channelText) this.channelText.textContent = 'Inserting CD 01 · LogLens...';
+      // Move character subtly off to the left so desk & TV are unobstructed
+      const settlePos = new this.THREE.Vector3(-0.88, 0.0, -0.52);
+      const startSettle = this.charRoot ? this.charRoot.position.clone() : settlePos.clone();
+      this._playCharAction('Walk', 0.25, 0.95);
+      await this._tweenValue(850, t => {
+        const e = 1 - Math.pow(1 - t, 2);
+        if (this.charRoot) {
+          this.charRoot.position.lerpVectors(startSettle, settlePos, e);
+          this.charRoot.rotation.y = (Math.PI + 0.12) * (1 - e) + (Math.PI - 0.52) * e;
+        }
+      });
+      if (this.introAbort) return;
+      this._playCharAction('Idle', 0.35);
+
+      await this.swapToCD(0, true);
+      if (this.introAbort) return;
+
+      // --- STATE 5: Unlock Free 360° Interactive Mode ---
+      this._unlockInteractive360();
+    }
+
+    skipIntro(initialDiscIdx = 0) {
+      this.introAbort = true;
+      this.doorTargetOpen = 1;
+      this.doorOpenProgress = 1;
+      if (this.doorPivot) this.doorPivot.rotation.y = 1.42;
+
+      if (this.charRoot) {
+        this.charRoot.position.set(-0.88, 0.0, -0.52);
+        this.charRoot.rotation.y = Math.PI - 0.52;
+        this._playCharAction('Idle', 0.15);
+      }
+
+      if (this.tvRemote && this.remoteHomePos) {
+        this.tvRemote.position.copy(this.remoteHomePos);
+        this.tvRemote.quaternion.copy(this.remoteHomeQuat);
+      }
+
+      this.toggleTVPower(true, true);
+      this._instantLoadCD(initialDiscIdx);
+      this._unlockInteractive360();
+    }
+
+    replayIntro() {
+      this.cdBusy = false;
+      this._enterClosedDoorState();
+      setTimeout(() => this.runCinematicIntro(), 180);
+    }
+
+    _unlockInteractive360() {
+      this.state = 'interactive_360';
+      if (this.entryPrompt) this.entryPrompt.classList.add('is-hidden');
+      if (this.introBtn) {
+        this.introBtn.textContent = 'Replay Intro ↺';
+        this.introBtn.hidden = false;
+      }
+      this.camBtns.forEach(b => (b.hidden = false));
+      this._syncMetaBar(this.activeIdx);
+      this.setCameraPreset('desk');
+      if (this.controls) this.controls.enabled = true;
+    }
+
+    setCameraPreset(preset) {
+      if (!this.controls || !this.camera) return;
+      const THREE = this.THREE;
+      this.camBtns.forEach(b => b.classList.toggle('is-active', b.dataset.camPreset === preset));
+
+      let pos;
+      let tgt;
+      if (preset === 'free') {
+        pos = new THREE.Vector3(1.36, 1.56, 1.15);
+        tgt = new THREE.Vector3(-0.22, 1.02, -1.12);
+      } else if (preset === 'tv') {
+        pos = new THREE.Vector3(-0.08, 1.24, -0.45);
+        tgt = new THREE.Vector3(-0.10, 1.22, -1.71);
+      } else {
+        // desk close-up
+        pos = new THREE.Vector3(0.32, 1.38, -0.18);
+        tgt = new THREE.Vector3(0.06, 1.02, -1.48);
+      }
+
+      this.camLerp = {
+        fromPos: this.camera.position.clone(),
+        toPos: pos,
+        fromTgt: this.controls.target.clone(),
+        toTgt: tgt,
+        t: 0,
+      };
+    }
+
+    _applyLampState(on) {
+      this.lampOn = on;
+      if (this.lampSpot) this.lampSpot.intensity = on ? 8.5 : 0.0;
+      if (this.lampBulb && this.lampBulb.material) {
+        this.lampBulb.material.emissiveIntensity = on ? this.lampBulbOnIntensity : 0.05;
+      }
+    }
+
+    toggleLamp() {
+      if (this.sound) this.sound.play('lampSwitch');
+      this._applyLampState(!this.lampOn);
+    }
+
+    _applyTVLed(on) {
+      if (!this.tvStatusLed || !this.tvStatusLed.material) return;
+      const col = on ? '#22c55e' : '#ef4444';
+      this.tvStatusLed.material.color.set(col);
+      this.tvStatusLed.material.emissive.set(col);
+      this.tvStatusLed.material.emissiveIntensity = on ? 3.2 : 1.8;
+    }
+
+    toggleTVPower(forceOn = null, silent = false) {
+      const next = forceOn === null ? !this.tvOn : Boolean(forceOn);
+      if (next === this.tvOn && !silent) return;
+      this.tvOn = next;
+      this._applyTVLed(next);
+
+      if (!silent && this.sound) {
+        this.sound.play(next ? 'tvPowerOn' : 'tvPowerOff');
+      }
+
+      if (next) {
+        this.tvPowerAnim = 0.05;
+        this.tvGlitch = 0.85;
+        this._attachChannelToTV(this.activeIdx);
+      } else {
+        this._forceStopVideo();
+        if (this.tvScreen) this.tvScreen.material = this.tvOffMat;
+        if (this.tvBounce) this.tvBounce.intensity = 0;
+      }
+      this._syncMetaBar(this.activeIdx);
+    }
+
+    _forceStopVideo() {
+      if (this.activeVideoEl) {
+        this.activeVideoEl.pause();
+      }
+    }
+
+    _getOrCreateVideo(project) {
+      const fname = project.fallbackFilename || '';
+      if (!this.availableVideos.has(fname)) return null;
+
+      if (this.videoPool.has(project.id)) {
+        return this.videoPool.get(project.id);
+      }
+      const video = document.createElement('video');
+      const prefix = this._videoBasePrefix || 'public/videos/';
+      video.src = prefix + fname;
+      video.playsInline = true;
+      video.loop = true;
+      video.muted = this.videoMuted;
+      video.crossOrigin = 'anonymous';
+      video.preload = 'auto';
+
+      const THREE = this.THREE;
+      const vtex = new THREE.VideoTexture(video);
+      vtex.minFilter = THREE.LinearFilter;
+      vtex.magFilter = THREE.LinearFilter;
+      if (THREE.SRGBColorSpace) vtex.colorSpace = THREE.SRGBColorSpace;
+      const vmat = new THREE.MeshStandardMaterial({
+        map: vtex,
+        emissiveMap: vtex,
+        emissive: new THREE.Color('#ffffff'),
+        emissiveIntensity: 0.9,
+        roughness: 0.24,
+        metalness: 0.04,
+      });
+
+      const entry = { video, vtex, vmat };
+      this.videoPool.set(project.id, entry);
+      return entry;
+    }
+
+    _attachChannelToTV(idx) {
+      const p = this.projects[idx];
+      if (!p || !this.tvScreen) return;
+      this.activeIdx = idx;
+
+      if (!this.tvOn) {
+        this.tvScreen.material = this.tvOffMat;
+        return;
+      }
+
+      if (this.tvBounce) {
+        this.tvBounce.color.set(p.color || '#38bdf8');
+        this.tvBounce.intensity = 1.6;
+      }
+
+      this._forceStopVideo();
+      const videoEntry = this._getOrCreateVideo(p);
+      if (videoEntry) {
+        this.activeVideoEl = videoEntry.video;
+        this.activeVideoTex = videoEntry.vtex;
+        this.activeVideoEl.muted = this.videoMuted;
+        this.tvScreen.material = videoEntry.vmat;
+        if (!this.videoPaused) {
+          this.activeVideoEl.play().catch(() => {});
+        }
+      } else {
+        this.activeVideoEl = null;
+        this.activeVideoTex = null;
+        const oldLabel = this.noSignalLabelTex;
+        this.noSignalLabelTex = createNoSignalLabelTexture(this.THREE, p);
+        if (oldLabel) oldLabel.dispose();
+        this.tvStaticMat.uniforms.uLabelTex.value = this.noSignalLabelTex;
+        this.tvStaticMat.uniforms.uColor.value.set(p.color || '#38bdf8');
+        this.tvStaticMat.uniforms.uPower.value = this.tvPowerAnim;
+        this.tvScreen.material = this.tvStaticMat;
+      }
+      this._syncMetaBar(idx);
+    }
+
+    _getTrayDiscTargetWorld(posOut, quatOut) {
+      const THREE = this.THREE;
+      if (!this.cdTray) return;
+      this.scene.updateMatrixWorld(true);
+      this.cdTray.getWorldPosition(posOut);
+      posOut.y += 0.008;
+      quatOut.setFromEuler(new THREE.Euler(0, 0, 0));
+    }
+
+    _instantLoadCD(idx) {
+      if (idx < 0 || idx >= this.discData.length) return;
+      this.discData.forEach((d, i) => {
+        if (!d.discObj) return;
+        d.discObj.position.copy(d.homePos);
+        d.discObj.quaternion.copy(d.homeQuat);
+        if (i === idx && this.cdTray) {
+          const wp = new this.THREE.Vector3();
+          const wq = new this.THREE.Quaternion();
+          this._getTrayDiscTargetWorld(wp, wq);
+          d.discObj.position.copy(wp);
+          d.discObj.quaternion.copy(wq);
+        }
+      });
+      this.loadedDiscIdx = idx;
+      this._attachChannelToTV(idx);
+    }
+
+    async swapToCD(nextIdx, duringIntro = false) {
+      if (nextIdx < 0 || nextIdx >= this.discData.length) return;
+      if (this.cdBusy && !duringIntro) return;
+      this.cdBusy = true;
+
+      try {
+        if (!this.tvOn) {
+          this.toggleTVPower(true);
+        }
+
+        const prevIdx = this.loadedDiscIdx;
+        const THREE = this.THREE;
+        const nextEntry = this.discData[nextIdx];
+
+        if (prevIdx === nextIdx) {
+          this.tvGlitch = 0.7;
+          this._attachChannelToTV(nextIdx);
+          this.cdBusy = false;
+          return;
+        }
+
+        // 1. Open CD_Tray (tray slides out along local +Z)
+        if (this.sound) this.sound.play('cdTrayOpen');
+        this.trayOpen = true;
+
+        const openTrayDiscPos = new THREE.Vector3();
+        const flatQuat = new THREE.Quaternion();
+        if (this.cdTray && this.trayOpenPos) {
+          await this._tweenValue(380, t => {
+            const e = 1 - Math.pow(1 - t, 3);
+            this.cdTray.position.lerpVectors(this.trayClosedPos, this.trayOpenPos, e);
+            if (prevIdx >= 0 && this.discData[prevIdx] && this.discData[prevIdx].discObj) {
+              this._getTrayDiscTargetWorld(openTrayDiscPos, flatQuat);
+              this.discData[prevIdx].discObj.position.copy(openTrayDiscPos);
+            }
+          }, duringIntro);
+        }
+
+        // 2. Eject previous disc back to its Jewel Case smoothly
+        if (prevIdx >= 0 && this.discData[prevIdx] && this.discData[prevIdx].discObj) {
+          const prevDisc = this.discData[prevIdx].discObj;
+          const startPos = prevDisc.position.clone();
+          const startQuat = prevDisc.quaternion.clone();
+          await this._tweenValue(420, t => {
+            const e = 1 - Math.pow(1 - t, 3);
+            prevDisc.position.lerpVectors(startPos, this.discData[prevIdx].homePos, e);
+            prevDisc.position.y += Math.sin(t * Math.PI) * 0.14;
+            prevDisc.quaternion.slerpQuaternions(startQuat, this.discData[prevIdx].homeQuat, e);
+          }, duringIntro);
+        }
+
+        // 3. Lift selected CD_Disc_0X from Jewel Case -> glide onto extended CD_Tray
+        if (nextEntry && nextEntry.discObj) {
+          this._getTrayDiscTargetWorld(openTrayDiscPos, flatQuat);
+          const fromPos = nextEntry.discObj.position.clone();
+          const fromQuat = nextEntry.discObj.quaternion.clone();
+          await this._tweenValue(480, t => {
+            const e = 1 - Math.pow(1 - t, 3);
+            nextEntry.discObj.position.lerpVectors(fromPos, openTrayDiscPos, e);
+            nextEntry.discObj.position.y += Math.sin(t * Math.PI) * 0.15;
+            nextEntry.discObj.quaternion.slerpQuaternions(fromQuat, flatQuat, e);
+          }, duringIntro);
+          if (this.sound) this.sound.play('cdInsert');
+          await this._sleep(110, duringIntro);
+        }
+
+        // 4. Retract CD_Tray inward carrying the inserted disc
+        if (this.sound) this.sound.play('cdTrayClose');
+        this.trayOpen = false;
+        if (this.cdTray && this.trayClosedPos) {
+          await this._tweenValue(400, t => {
+            const e = 1 - Math.pow(1 - t, 2);
+            this.cdTray.position.lerpVectors(this.trayOpenPos, this.trayClosedPos, e);
+            if (nextEntry && nextEntry.discObj) {
+              this._getTrayDiscTargetWorld(openTrayDiscPos, flatQuat);
+              nextEntry.discObj.position.copy(openTrayDiscPos);
+            }
+          }, duringIntro);
+        }
+
+        this.loadedDiscIdx = nextIdx;
+
+        // 5. Realistic optical CD spin-up + TV channel switch flicker
+        if (this.sound) this.sound.play('cdSpinUp');
+        this.discSpinVel = 18.0;
+        this.tvGlitch = 1.0;
+        await this._sleep(420, duringIntro);
+        this._attachChannelToTV(nextIdx);
+      } finally {
+        this.cdBusy = false;
+      }
+    }
+
+    async _toggleTrayManually() {
+      if (this.cdBusy) return;
+      this.cdBusy = true;
+      try {
+        const nextOpen = !this.trayOpen;
+        this.trayOpen = nextOpen;
+        if (this.sound) this.sound.play(nextOpen ? 'cdTrayOpen' : 'cdTrayClose');
+        const from = this.cdTray.position.clone();
+        const to = nextOpen ? this.trayOpenPos : this.trayClosedPos;
+        const posW = new this.THREE.Vector3();
+        const qW = new this.THREE.Quaternion();
+        await this._tweenValue(360, t => {
+          const e = 1 - Math.pow(1 - t, 3);
+          this.cdTray.position.lerpVectors(from, to, e);
+          if (this.loadedDiscIdx >= 0 && this.discData[this.loadedDiscIdx] && this.discData[this.loadedDiscIdx].discObj) {
+            this._getTrayDiscTargetWorld(posW, qW);
+            this.discData[this.loadedDiscIdx].discObj.position.copy(posW);
+          }
+        }, false);
+      } finally {
+        this.cdBusy = false;
+      }
+    }
+
+    _openTheaterModal() {
+      if (!this.theaterDialog) return;
+      const p = this.projects[this.activeIdx];
+      if (!p) return;
+
+      this.theaterTitle.textContent = `CH ${p.num} · ${p.title}`;
+      this.theaterBadge.textContent = `${p.badge || 'Featured Project'} · ${p.fallbackFilename}`;
+      this.theaterSub.textContent = p.subtitle || p.short || '';
+
+      if (this.theaterLive) {
+        this.theaterLive.href = p.live || '#';
+        this.theaterLive.style.display = p.live ? 'inline-flex' : 'none';
+      }
+      if (this.theaterGit) {
+        this.theaterGit.href = p.github || 'https://github.com/Anurag-tiwaricodes';
+      }
+
+      if (this.activeVideoEl && this.availableVideos.has(p.fallbackFilename)) {
+        const prefix = this._videoBasePrefix || 'public/videos/';
+        this.theaterStage.innerHTML = `<video class="memory-lightbox-media" src="${prefix + p.fallbackFilename}" controls autoplay loop playsinline></video>`;
+      } else {
+        this.theaterStage.innerHTML = `
+          <div class="studio-nosignal-card" style="--tv-acc:${p.color || '#38bdf8'}">
+            <div class="studio-nosignal-scan"></div>
+            <span class="studio-nosignal-pill">LED CH ${p.num} // NO SIGNAL</span>
+            <h3>Drop Demo Video Ready</h3>
+            <p>Place your 16:9 screen recording at:</p>
+            <code>/public/videos/${p.fallbackFilename}</code>
+          </div>
+        `;
+      }
+      this.theaterDialog.showModal();
+    }
+
+    _closeTheaterModal() {
+      if (!this.theaterDialog) return;
+      const vid = this.theaterStage && this.theaterStage.querySelector('video');
+      if (vid) vid.pause();
+      this.theaterDialog.close();
+    }
+
+    _bindPointerEvents() {
+      const THREE = this.THREE;
+      this.raycaster = new THREE.Raycaster();
+      this.ndc = new THREE.Vector2();
+      let downPos = null;
+
       this._onResize = () => this._resizeThree();
       window.addEventListener('resize', this._onResize, { passive: true });
 
       this._onPointerDown = e => {
-        this.drag.active = true;
-        this.drag.moved = false;
-        this.drag.lastX = e.clientX;
-        this.drag.lastY = e.clientY;
+        downPos = { x: e.clientX, y: e.clientY };
+        if (this.sound) this.sound.unlock();
       };
 
       this._onPointerMove = e => {
+        if (!this.renderer || !this.camera) return;
         const rect = this.canvas.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
 
-        if (this.drag.active) {
-          const dx = e.clientX - this.drag.lastX;
-          const dy = e.clientY - this.drag.lastY;
-          if (Math.hypot(dx, dy) > 4) this.drag.moved = true;
-          this.drag.lastX = e.clientX;
-          this.drag.lastY = e.clientY;
-          this.camState.targetYaw = Math.max(-0.78, Math.min(0.78, this.camState.targetYaw - dx * 0.0055));
-          this.camState.targetPitch = Math.max(0.1, Math.min(0.58, this.camState.targetPitch + dy * 0.004));
-          return;
+        this.ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        this.ndc.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+        this.raycaster.setFromCamera(this.ndc, this.camera);
+
+        const hits = this.raycaster.intersectObjects(this.interactives, false);
+        let nextHover = hits.length > 0 ? hits[0].object.userData.interact : null;
+
+        // While door is closed, only advertise the door/handle cleanly
+        if (this.state === 'door_closed' && nextHover && nextHover.kind !== 'door') {
+          nextHover = null;
         }
 
-        // Raycast hover detection on Dice
-        this.pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        this.pointerNDC.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
-        this.raycaster.setFromCamera(this.pointerNDC, this.camera);
-        const hits = this.raycaster.intersectObjects(this.diceObjs.map(d => d.mesh), false);
-        if (hits.length > 0) {
-          const idx = hits[0].object.userData.diceIndex;
-          this.hoveredIdx = idx;
+        if (nextHover) {
+          if (nextHover.kind === 'cd' && (!this.hoveredTarget || this.hoveredTarget.idx !== nextHover.idx)) {
+            if (this.sound && this.state === 'interactive_360') this.sound.play('cdHover');
+          }
+          this.hoveredTarget = nextHover;
           this.canvas.style.cursor = 'pointer';
-          if (this.tooltip && this.projects[idx]) {
-            const p = this.projects[idx];
-            this.tooltip.textContent = idx === this.activeIdx ? `Playing: ${p.title}` : `Pick up "${p.title}" → Place in LED Dock`;
-            this.tooltip.style.left = `${Math.min(rect.width - 220, Math.max(12, e.clientX - rect.left + 14))}px`;
+          if (this.tooltip) {
+            this.tooltip.textContent = nextHover.label;
+            this.tooltip.style.left = `${Math.min(rect.width - 230, Math.max(12, e.clientX - rect.left + 14))}px`;
             this.tooltip.style.top = `${Math.max(54, e.clientY - rect.top - 36)}px`;
             this.tooltip.hidden = false;
           }
         } else {
-          this.hoveredIdx = -1;
-          this.canvas.style.cursor = this.insideRoom ? 'grab' : 'pointer';
+          this.hoveredTarget = null;
+          this.canvas.style.cursor = this.state === 'door_closed' ? 'pointer' : 'grab';
           if (this.tooltip) this.tooltip.hidden = true;
         }
       };
 
       this._onPointerUp = e => {
-        if (!this.drag.active) return;
-        const wasMoved = this.drag.moved;
-        this.drag.active = false;
-        if (wasMoved) return;
+        if (!downPos) return;
+        const dist = Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y);
+        downPos = null;
+        if (dist > 6) return;
 
-        // Click to step inside room OR pick-and-place clicked Dice!
         const rect = this.canvas.getBoundingClientRect();
-        this.pointerNDC.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        this.pointerNDC.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
-        this.raycaster.setFromCamera(this.pointerNDC, this.camera);
-        const hits = this.raycaster.intersectObjects(this.diceObjs.map(d => d.mesh), false);
+        this.ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        this.ndc.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+        this.raycaster.setFromCamera(this.ndc, this.camera);
+        const hits = this.raycaster.intersectObjects(this.interactives, false);
+        const hit = hits.length > 0 ? hits[0].object.userData.interact : null;
 
-        if (hits.length > 0) {
-          const idx = hits[0].object.userData.diceIndex;
-          if (!this.insideRoom) this._setRoomFocus(true);
-          this.selectDice(idx);
-        } else if (!this.insideRoom) {
-          this._setRoomFocus(true);
+        if (this.state === 'door_closed') {
+          this.runCinematicIntro();
+          return;
+        }
+
+        if (!hit || this.state !== 'interactive_360') return;
+
+        if (hit.kind === 'door') {
+          if (this.sound) this.sound.play('doorOpen');
+          this.doorTargetOpen = this.doorTargetOpen > 0.5 ? 0 : 1;
+        } else if (hit.kind === 'lamp') {
+          this.toggleLamp();
+        } else if (hit.kind === 'tv_power') {
+          if (hit.root === this.tvRemote && this.sound) this.sound.play('remoteClick');
+          this.toggleTVPower();
+        } else if (hit.kind === 'cd_eject') {
+          this._toggleTrayManually();
+        } else if (hit.kind === 'cd' && typeof hit.idx === 'number') {
+          this.swapToCD(hit.idx);
         }
       };
 
       this._onPointerLeave = () => {
-        this.drag.active = false;
-        this.hoveredIdx = -1;
+        this.hoveredTarget = null;
         if (this.tooltip) this.tooltip.hidden = true;
       };
 
       this.canvas.addEventListener('pointerdown', this._onPointerDown);
-      window.addEventListener('pointermove', this._onPointerMove, { passive: true });
-      window.addEventListener('pointerup', this._onPointerUp);
+      this.canvas.addEventListener('pointermove', this._onPointerMove, { passive: true });
+      this.canvas.addEventListener('pointerup', this._onPointerUp);
       this.canvas.addEventListener('pointerleave', this._onPointerLeave);
-    }
-
-    selectDice(nextIdx) {
-      if (nextIdx < 0 || nextIdx >= this.projects.length) return;
-      if (this.mode === 'webgl' && this.diceObjs) {
-        this.diceObjs.forEach((d, i) => {
-          if (i === nextIdx) {
-            d.fromPos.copy(d.mesh.position);
-            d.toPos.copy(this.dockSlotPos);
-            d.animT = 0;
-            d.inDock = true;
-            d.mesh.material.emissiveIntensity = 0.28;
-          } else if (d.inDock || i === this.activeIdx) {
-            d.fromPos.copy(d.mesh.position);
-            d.toPos.copy(d.homePos);
-            d.animT = 0;
-            d.inDock = false;
-            d.mesh.material.emissiveIntensity = 0.05;
-          }
-        });
-
-        // Switch TV color & LED backlight + ring pulse
-        const color = (this.projects[nextIdx] && this.projects[nextIdx].color) || '#38bdf8';
-        if (this.tvLight) this.tvLight.color.set(color);
-        if (this.ledHaloMat) this.ledHaloMat.color.set(color);
-        if (this.dockGlowMat) this.dockGlowMat.color.set(color);
-        if (this.pulseMat) {
-          this.pulseMat.color.set(color);
-          this.pulseMat.opacity = 0.95;
-          this.pulseRing.scale.set(1, 1, 1);
-        }
-      }
-
-      this.ledRenderer.setProject(this.projects[nextIdx]);
-      this._syncMetaBar(nextIdx);
     }
 
     _resizeThree() {
@@ -904,81 +1485,82 @@
       this.camera.updateProjectionMatrix();
     }
 
-    _setupFallback2D() {
-      this._onFallbackClick = () => {
-        if (!this.insideRoom) this._setRoomFocus(true);
-      };
-      this.canvas.addEventListener('click', this._onFallbackClick);
+    _clampCameraInsideStudio() {
+      if (this.state !== 'interactive_360' || !this.camera || !this.controls) return;
+      // Keep camera & orbit target strictly inside the 4.5m x 4.5m x 2.8m enclosed walls!
+      this.controls.target.x = Math.max(-1.25, Math.min(1.25, this.controls.target.x));
+      this.controls.target.y = Math.max(0.40, Math.min(1.85, this.controls.target.y));
+      this.controls.target.z = Math.max(-1.85, Math.min(1.15, this.controls.target.z));
+
+      this.camera.position.x = Math.max(-2.02, Math.min(2.02, this.camera.position.x));
+      this.camera.position.y = Math.max(0.32, Math.min(2.58, this.camera.position.y));
+      this.camera.position.z = Math.max(-2.02, Math.min(2.02, this.camera.position.z));
     }
 
     _render(now) {
-      const t = now * 0.001;
-      this.ledRenderer.draw(t);
+      const dt = Math.min(0.05, Math.max(0.001, (now - (this._lastTime || now)) / 1000));
+      this._lastTime = now;
 
-      if (this.mode === 'webgl' && this.renderer) {
-        if (this.ledTexture) this.ledTexture.needsUpdate = true;
+      if (this.mixer) {
+        this.mixer.update(dt);
+      }
 
-        // Smooth camera interpolation
-        this.camState.yaw += (this.camState.targetYaw - this.camState.yaw) * 0.08;
-        this.camState.pitch += (this.camState.targetPitch - this.camState.pitch) * 0.08;
-        this.camState.dist += (this.camState.targetDist - this.camState.dist) * 0.08;
-        this.camState.lookY += (this.camState.targetLookY - this.camState.lookY) * 0.08;
+      // Smooth door pivot swing (+1.42 rad around hinge Y axis swings cleanly inward)
+      if (this.doorPivot) {
+        this.doorOpenProgress += (this.doorTargetOpen - this.doorOpenProgress) * Math.min(1, dt * 4.5);
+        this.doorPivot.rotation.y = this.doorOpenProgress * 1.42;
+      }
 
-        const r = this.camState.dist;
-        const cx = Math.sin(this.camState.yaw) * Math.cos(this.camState.pitch) * r;
-        const cy = Math.sin(this.camState.pitch) * r + this.camState.lookY;
-        const cz = Math.cos(this.camState.yaw) * Math.cos(this.camState.pitch) * r - 0.6;
-        this.camera.position.set(cx, cy, cz);
-        this.camera.lookAt(0, this.camState.lookY, -1.1);
+      // Smooth Lamp_Switch physical rocker toggle
+      if (this.lampSwitch) {
+        const targetSw = this.lampOn ? 1 : 0;
+        this.lampSwitchProgress += (targetSw - this.lampSwitchProgress) * Math.min(1, dt * 14.0);
+        this.lampSwitch.rotation.x = -0.18 + (1 - this.lampSwitchProgress) * 0.36;
+      }
 
-        // Animate Minecraft block pick-up and dock placement arcs
-        for (let i = 0; i < this.diceObjs.length; i++) {
-          const d = this.diceObjs[i];
-          if (d.animT < 1) {
-            d.animT = Math.min(1, d.animT + 0.048);
-            const ease = 1 - Math.pow(1 - d.animT, 3);
-            d.mesh.position.lerpVectors(d.fromPos, d.toPos, ease);
-            // High tactile Minecraft pickup arc in Y
-            d.mesh.position.y += Math.sin(d.animT * Math.PI) * 1.15;
-            d.mesh.rotation.y = Math.sin(d.animT * Math.PI) * 0.9;
-            d.mesh.rotation.x = Math.sin(d.animT * Math.PI) * 0.25;
-          } else {
-            const hoverLift = i === this.hoveredIdx ? 0.1 + Math.sin(t * 5) * 0.03 : 0;
-            const dockSpin = d.inDock ? Math.sin(t * 1.2) * 0.08 : 0;
-            d.mesh.position.y += ((d.inDock ? this.dockSlotPos.y : d.homePos.y) + hoverLift - d.mesh.position.y) * 0.18;
-            d.mesh.rotation.y += (dockSpin - d.mesh.rotation.y) * 0.12;
-            d.mesh.rotation.x *= 0.85;
-          }
-        }
+      // Subtle hover float on desk discs (excluding active disc inside tray)
+      this.discData.forEach(d => {
+        if (!d.discObj || this.cdBusy || d.idx === this.loadedDiscIdx) return;
+        const hovered = this.hoveredTarget && this.hoveredTarget.kind === 'cd' && this.hoveredTarget.idx === d.idx;
+        d.hoverAmt += ((hovered ? 1 : 0) - d.hoverAmt) * Math.min(1, dt * 12.0);
+        d.discObj.position.y = d.homePos.y + d.hoverAmt * 0.015;
+      });
 
-        // Hover wireframe block outline
-        if (this.hoverWire) {
-          if (this.hoveredIdx >= 0 && this.diceObjs[this.hoveredIdx]) {
-            const m = this.diceObjs[this.hoveredIdx].mesh;
-            this.hoverWire.visible = true;
-            this.hoverWire.position.copy(m.position);
-            this.hoverWire.rotation.copy(m.rotation);
-          } else {
-            this.hoverWire.visible = false;
-          }
-        }
+      // Disc spin deceleration when running
+      if (this.loadedDiscIdx >= 0 && this.discSpinVel > 0.2 && this.discData[this.loadedDiscIdx] && this.discData[this.loadedDiscIdx].discObj) {
+        this.discData[this.loadedDiscIdx].discObj.rotation.y += this.discSpinVel * dt;
+        this.discSpinVel = Math.max(2.2, this.discSpinVel * (1 - dt * 1.1));
+      }
 
-        // Pulse ring on dock drop
-        if (this.pulseMat && this.pulseMat.opacity > 0.01) {
-          this.pulseMat.opacity *= 0.91;
-          const s = 1 + (1 - this.pulseMat.opacity) * 1.65;
-          this.pulseRing.scale.set(s, s, 1);
-        }
+      // TV Power & Static Shader Uniforms
+      const targetPwr = this.tvOn ? 1 : 0;
+      this.tvPowerAnim += (targetPwr - this.tvPowerAnim) * Math.min(1, dt * 6.5);
+      if (this.tvGlitch > 0.01) this.tvGlitch *= Math.max(0, 1 - dt * 5.0);
+      if (this.tvStaticMat) {
+        this.tvStaticMat.uniforms.uTime.value = now * 0.001;
+        this.tvStaticMat.uniforms.uPower.value = this.tvPowerAnim;
+        this.tvStaticMat.uniforms.uGlitch.value = this.tvGlitch;
+      }
+      if (this.activeVideoTex && this.activeVideoEl && this.activeVideoEl.readyState >= 2) {
+        this.activeVideoTex.needsUpdate = true;
+      }
 
+      // Camera Preset Lerp
+      if (this.camLerp && this.controls) {
+        this.camLerp.t = Math.min(1, this.camLerp.t + dt * 1.65);
+        const e = 1 - Math.pow(1 - this.camLerp.t, 3);
+        this.camera.position.lerpVectors(this.camLerp.fromPos, this.camLerp.toPos, e);
+        this.controls.target.lerpVectors(this.camLerp.fromTgt, this.camLerp.toTgt, e);
+        if (this.camLerp.t >= 1) this.camLerp = null;
+      }
+
+      if (this.controls && this.controls.enabled && this.state === 'interactive_360') {
+        this.controls.update();
+        this._clampCameraInsideStudio();
+      }
+
+      if (this.renderer && this.scene && this.camera) {
         this.renderer.render(this.scene, this.camera);
-      } else if (this.mode === '2d') {
-        const ctx = this.canvas.getContext('2d');
-        if (!ctx) return;
-        const rect = this.viewport.getBoundingClientRect();
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        this.canvas.width = Math.max(300, rect.width) * dpr;
-        this.canvas.height = Math.max(340, rect.height) * dpr;
-        ctx.drawImage(this.ledRenderer.canvas, 0, 0, this.canvas.width, this.canvas.height);
       }
     }
 
@@ -989,29 +1571,46 @@
           return;
         }
         this._render(now);
-        if (!this.reducedMotion) {
-          this.rafId = requestAnimationFrame(tick);
-        } else {
-          this.rafId = null;
-        }
+        this.rafId = requestAnimationFrame(tick);
       };
       this.rafId = requestAnimationFrame(tick);
     }
 
     destroy() {
+      this.introAbort = true;
       if (this.rafId) cancelAnimationFrame(this.rafId);
       if (this.io) this.io.disconnect();
       window.removeEventListener('resize', this._onResize);
       if (this.canvas) {
         this.canvas.removeEventListener('pointerdown', this._onPointerDown);
+        this.canvas.removeEventListener('pointermove', this._onPointerMove);
+        this.canvas.removeEventListener('pointerup', this._onPointerUp);
         this.canvas.removeEventListener('pointerleave', this._onPointerLeave);
-        this.canvas.removeEventListener('click', this._onFallbackClick);
       }
-      window.removeEventListener('pointermove', this._onPointerMove);
-      window.removeEventListener('pointerup', this._onPointerUp);
-      if (this.renderer) {
-        this.renderer.dispose();
+      this.videoPool.forEach(entry => {
+        entry.video.pause();
+        entry.video.src = '';
+        entry.vtex.dispose();
+        entry.vmat.dispose();
+      });
+      this.videoPool.clear();
+      if (this.noSignalLabelTex) this.noSignalLabelTex.dispose();
+      if (this.tvStaticMat) this.tvStaticMat.dispose();
+      if (this.tvOffMat) this.tvOffMat.dispose();
+      if (this.envRT) this.envRT.dispose();
+      if (this.pmrem) this.pmrem.dispose();
+      if (this.dracoLoader) this.dracoLoader.dispose();
+      if (this.controls) this.controls.dispose();
+      if (this.scene) {
+        this.scene.traverse(obj => {
+          if (obj.geometry) obj.geometry.dispose();
+          if (obj.material) {
+            const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+            mats.forEach(m => m && m.dispose && m.dispose());
+          }
+        });
       }
+      if (this.renderer) this.renderer.dispose();
     }
   }
 

@@ -812,25 +812,35 @@
 
 .room-cam-actions {
   pointer-events: auto;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
 }
 
 .room-cam-btn {
-  padding: 7px 14px;
+  padding: 7px 13px;
   border-radius: 999px;
   border: 1px solid rgba(148, 163, 184, 0.3);
   background: rgba(15, 23, 42, 0.86);
   color: #f8fafc;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 600;
   cursor: pointer;
   transition: border-color 0.2s, transform 0.2s, background 0.2s;
 }
 
-.room-cam-btn:hover {
+.room-cam-btn:hover,
+.room-cam-btn.is-active {
   border-color: #38bdf8;
   background: #1e293b;
   transform: translateY(-1px);
+}
+
+.room-cam-btn.is-accent {
+  border-color: rgba(56, 189, 248, 0.55);
+  background: rgba(14, 116, 144, 0.35);
 }
 
 .room-tooltip {
@@ -850,28 +860,110 @@
 
 .room-entry-prompt {
   position: absolute;
-  bottom: 16px;
+  bottom: 18px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 5;
+  z-index: 6;
   pointer-events: none;
-  padding: 7px 16px;
-  border-radius: 999px;
-  background: rgba(9, 13, 22, 0.84);
-  border: 1px solid rgba(148, 163, 184, 0.24);
-  color: #cbd5e1;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
-  white-space: nowrap;
   max-width: calc(100% - 28px);
-  overflow: hidden;
-  text-overflow: ellipsis;
   transition: opacity 0.3s ease, transform 0.3s ease;
 }
 
 .room-entry-prompt.is-hidden {
   opacity: 0;
-  transform: translate(-50%, 8px);
+  transform: translate(-50%, 10px);
+}
+
+.room-entry-cta {
+  pointer-events: auto;
+  padding: 9px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(56, 189, 248, 0.5);
+  background: rgba(9, 13, 22, 0.88);
+  backdrop-filter: blur(10px);
+  color: #f8fafc;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.room-entry-cta:hover {
+  transform: translateY(-2px);
+  border-color: #38bdf8;
+  background: rgba(15, 23, 42, 0.96);
+}
+
+.room-entry-prompt.is-hidden .room-entry-cta {
+  pointer-events: none;
+}
+
+.studio-theater-stage {
+  background: #06080f;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  display: grid;
+  place-items: center;
+  min-height: 300px;
+  max-height: 62vh;
+}
+
+.studio-nosignal-card {
+  position: relative;
+  width: 100%;
+  min-height: 320px;
+  padding: 40px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--tv-acc, #38bdf8) 18%, #070a12), #05070e 78%);
+}
+
+.studio-nosignal-scan {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.03) 0px, rgba(255, 255, 255, 0.03) 1px, transparent 1px, transparent 4px);
+  pointer-events: none;
+}
+
+.studio-nosignal-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--tv-acc, #38bdf8);
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tv-acc, #38bdf8) 45%, transparent);
+}
+
+.studio-nosignal-card h3 {
+  color: #f8fafc;
+  font-size: 1.35rem;
+  margin: 4px 0 0;
+}
+
+.studio-nosignal-card p {
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.studio-nosignal-card code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.84rem;
+  color: #e2e8f0;
+  background: rgba(15, 23, 42, 0.88);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  padding: 8px 14px;
+  border-radius: 8px;
 }
 
 .room-console-bar {
