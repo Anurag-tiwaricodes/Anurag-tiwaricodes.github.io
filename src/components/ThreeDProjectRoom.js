@@ -5,7 +5,7 @@
  * - ACESFilmicToneMapping + PMREM RoomEnvironment reflections + soft PCF shadows
  * - Full 6-State Cinematic Entry Choreography (Door -> Walk -> LookAround -> Remote/TV -> CD 01 -> 360° Free)
  * - Skip Intro / Replay Intro + Minimal Camera Presets (Free 360°, Desk Close-Up, TV Focus)
- * - Unrestricted 360° OrbitControls clamped cleanly inside the 4.5m x 4.5m walls
+ * - Unrestricted 360° OrbitControls + unlimited close/wide zoom with dynamic outer-wall cutaway
  * - Physical clickable Lamp_Switch, TV_Power_Btn, TV_Remote, Door, and 5 Removable CDs + CD_Tray
  * - Real VideoTexture playback from `/videos/*.mp4` + custom GLSL NO SIGNAL / static shader fallback
  * - Full hybrid Foley audio (`SoundManager`) for every mechanical & electronic interaction
@@ -538,7 +538,7 @@
 
       const scene = new THREE.Scene();
       scene.background = new THREE.Color('#090d16');
-      scene.fog = new THREE.Fog('#090d16', 10, 24);
+      scene.fog = new THREE.Fog('#090d16', 18, 42);
       this.scene = scene;
 
       // Subtle PBR reflection environment via PMREM RoomEnvironment (zero external .hdr needed)
@@ -548,7 +548,7 @@
       scene.environment = this.envRT.texture;
       if ('environmentIntensity' in scene) scene.environmentIntensity = 0.58;
 
-      const camera = new THREE.PerspectiveCamera(48, 16 / 9, 0.08, 45);
+      const camera = new THREE.PerspectiveCamera(48, 16 / 9, 0.03, 80);
       camera.position.set(0.45, 1.48, 3.95);
       this.camera = camera;
 
@@ -556,13 +556,15 @@
       controls.target.set(0.0, 1.24, 2.26);
       controls.enableDamping = true;
       controls.dampingFactor = 0.065;
-      // Full unrestricted 360 horizontal orbit in Free mode
+      // Full unrestricted 360° horizontal orbit + unlimited zoom in/out in Free mode
+      controls.enablePan = true;
+      controls.zoomSpeed = 1.25;
       controls.minAzimuthAngle = -Infinity;
       controls.maxAzimuthAngle = Infinity;
-      controls.minPolarAngle = 0.22;
+      controls.minPolarAngle = 0.05;
       controls.maxPolarAngle = Math.PI * 0.495;
-      controls.minDistance = 0.58;
-      controls.maxDistance = 2.75;
+      controls.minDistance = 0.12;
+      controls.maxDistance = Infinity;
       controls.enabled = false;
       controls.update();
       this.controls = controls;
@@ -755,6 +757,35 @@
 
       this._applyLampState(true);
       this._applyTVLed(false);
+
+      // Map outer walls + ceiling for clean dollhouse cutaway when zooming far outside room bounds
+      this.wallCutaways = {
+        back: [],
+        left: [],
+        right: [],
+        front: [],
+        ceiling: [],
+      };
+      const addCut = (key, names) => {
+        names.forEach(n => {
+          const obj = root.getObjectByName(n);
+          if (obj) this.wallCutaways[key].push(obj);
+        });
+      };
+      const backNames = ['Wall_Back', 'Baseboard_Back', 'Poster_Byteforce_Group', 'Poster_OSS_Group'];
+      for (let i = 0; i < 14; i++) backNames.push(`Wall_Slat_${String(i).padStart(2, '0')}`);
+      addCut('back', backNames);
+      addCut('left', ['Wall_Left', 'Baseboard_Left', 'Poster_Philosophy_Group']);
+      addCut('right', [
+        'Wall_Right', 'Baseboard_Right', 'Wall_Shelf', 'Wall_Shelf_Bracket1', 'Wall_Shelf_Bracket2',
+        'Shelf_Book_01', 'Shelf_Book_02', 'Shelf_Book_03', 'Shelf_Plant_Pot',
+        'Shelf_Leaf_0', 'Shelf_Leaf_1', 'Shelf_Leaf_2', 'Shelf_Leaf_3', 'Shelf_Leaf_4', 'Shelf_Leaf_5',
+      ]);
+      addCut('front', [
+        'Wall_Front_Left', 'Wall_Front_Right', 'Wall_Front_Header', 'Baseboard_Front_L', 'Baseboard_Front_R',
+        'DoorFrame_Left', 'DoorFrame_Right', 'DoorFrame_Top', 'Studio_Plaque_Frame', 'Studio_Plaque_Face', 'Door_Pivot',
+      ]);
+      addCut('ceiling', ['Room_Ceiling', 'Ceiling_Light_Housing', 'Ceiling_Light_Diffuser']);
     }
 
     _mountCharacter(charGltf) {
@@ -847,6 +878,7 @@
       if (this.controls) this.controls.target.set(0.0, 1.24, 2.26);
       this.camera.lookAt(0.0, 1.24, 2.26);
       this.camLerp = null;
+      this._clampCameraInsideStudio();
 
       if (this.entryPrompt) this.entryPrompt.classList.remove('is-hidden');
       if (this.introBtn) {
@@ -993,7 +1025,7 @@
         const e = 1 - Math.pow(1 - t, 2);
         if (this.charRoot) {
           this.charRoot.position.lerpVectors(startSettle, settlePos, e);
-          this.charRoot.rotation.y = (Math.PI + 0.12) * (1 - e) + (Math.PI - 0.52) * e;
+          this.charRoot.rotation.y = (Math.PI + 0.12) * (1 - e) + 1.55 * e;
         }
       });
       if (this.introAbort) return;
@@ -1014,7 +1046,7 @@
 
       if (this.charRoot) {
         this.charRoot.position.set(-0.88, 0.0, -0.52);
-        this.charRoot.rotation.y = Math.PI - 0.52;
+        this.charRoot.rotation.y = 1.55;
         this._playCharAction('Idle', 0.15);
       }
 
@@ -1495,15 +1527,29 @@
     }
 
     _clampCameraInsideStudio() {
-      if (this.state !== 'interactive_360' || !this.camera || !this.controls) return;
-      // Keep camera & orbit target strictly inside the 4.5m x 4.5m x 2.8m enclosed walls!
-      this.controls.target.x = Math.max(-1.25, Math.min(1.25, this.controls.target.x));
-      this.controls.target.y = Math.max(0.40, Math.min(1.85, this.controls.target.y));
-      this.controls.target.z = Math.max(-1.85, Math.min(1.15, this.controls.target.z));
-
-      this.camera.position.x = Math.max(-2.02, Math.min(2.02, this.camera.position.x));
-      this.camera.position.y = Math.max(0.32, Math.min(2.58, this.camera.position.y));
-      this.camera.position.z = Math.max(-2.02, Math.min(2.02, this.camera.position.z));
+      if (!this.camera || !this.controls) return;
+      if (this.wallCutaways) {
+        const isFree = this.state === 'interactive_360';
+        const px = this.camera.position.x;
+        const py = this.camera.position.y;
+        const pz = this.camera.position.z;
+        const setVis = (groupKey, visible) => {
+          const list = this.wallCutaways[groupKey];
+          if (!list) return;
+          list.forEach(o => { o.visible = visible; });
+        };
+        setVis('left', !isFree || px >= -2.14);
+        setVis('right', !isFree || px <= 2.14);
+        setVis('back', !isFree || pz >= -2.14);
+        setVis('front', !isFree || pz <= 2.38);
+        setVis('ceiling', !isFree || py <= 2.66);
+      }
+      if (this.state !== 'interactive_360') return;
+      // Keep target within studio grounds and camera above floor while allowing unlimited zoom in/out
+      this.controls.target.x = Math.max(-2.15, Math.min(2.15, this.controls.target.x));
+      this.controls.target.y = Math.max(0.15, Math.min(2.15, this.controls.target.y));
+      this.controls.target.z = Math.max(-2.15, Math.min(2.15, this.controls.target.z));
+      this.camera.position.y = Math.max(0.16, this.camera.position.y);
     }
 
     _render(now) {
@@ -1565,8 +1611,8 @@
 
       if (this.controls && this.controls.enabled && this.state === 'interactive_360') {
         this.controls.update();
-        this._clampCameraInsideStudio();
       }
+      this._clampCameraInsideStudio();
 
       if (this.renderer && this.scene && this.camera) {
         this.renderer.render(this.scene, this.camera);
