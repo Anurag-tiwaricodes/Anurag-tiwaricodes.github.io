@@ -32,6 +32,7 @@
       this.rafId = null;
       this.pointer = { x: 99, y: 99, active: false };
       this.tilt = { x: 0, y: 0, targetX: 0, targetY: 0 };
+      this.burstEnergy = 0;
       this.particles = null;
       this.count = 0;
 
@@ -51,7 +52,7 @@
 
       const overlay = document.createElement('div');
       overlay.className = 'pp-meta';
-      overlay.innerHTML = '<span class="pp-badge"><span class="pp-dot"></span>WebGL Point Cloud · Move cursor to interact</span>';
+      overlay.innerHTML = '<span class="pp-badge"><span class="pp-dot"></span>Anurag Tiwari · Click or hover to burst</span>';
       this.container.appendChild(overlay);
       this.badgeEl = overlay.querySelector('.pp-badge');
     }
@@ -87,6 +88,15 @@
         this.tilt.targetX = -ny * 0.11;
       };
 
+      this._onPointerDown = e => {
+        if (this.reducedMotion || !this.count) return;
+        const rect = this.canvas.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
+        this.triggerBurst(nx, ny);
+      };
+
       this._onPointerLeave = () => {
         this.pointer.active = false;
         this.pointer.x = 99;
@@ -98,6 +108,7 @@
       this._onResize = () => this._resizeCanvas();
 
       this.canvas.addEventListener('pointermove', this._onPointerMove, { passive: true });
+      this.canvas.addEventListener('pointerdown', this._onPointerDown, { passive: true });
       this.canvas.addEventListener('pointerleave', this._onPointerLeave);
       window.addEventListener('resize', this._onResize, { passive: true });
     }
@@ -227,10 +238,35 @@
       return pts;
     }
 
+    triggerBurst(nx = 0, ny = 0) {
+      if (this.reducedMotion || !this.count) return;
+      this.burstEnergy = 1.0;
+      for (let i = 0; i < this.count; i++) {
+        const idx = i * 3;
+        const dx = this.currPos[idx] - nx;
+        const dy = this.currPos[idx + 1] - ny;
+        const dist = Math.max(0.06, Math.hypot(dx, dy));
+        const wave = Math.exp(-dist * 1.45);
+        const angle = Math.atan2(dy, dx) + (this.phases[i] - Math.PI) * 0.25;
+        const radial = (0.14 + wave * 0.28) * (0.7 + (i % 5) * 0.14);
+        const swirlX = -Math.sin(angle) * 0.08 * wave;
+        const swirlY = Math.cos(angle) * 0.08 * wave;
+
+        this.velPos[idx] += Math.cos(angle) * radial + swirlX;
+        this.velPos[idx + 1] += Math.sin(angle) * radial + swirlY;
+        this.velPos[idx + 2] += (0.18 + wave * 0.42) * (i % 2 === 0 ? 1 : -0.45);
+      }
+      this.tilt.targetY = -nx * 0.22;
+      this.tilt.targetX = ny * 0.18;
+      if (!this.rafId && this.isVisible) {
+        this._startLoop();
+      }
+    }
+
     _buildRenderer(samples) {
       this.count = samples.length;
       if (this.badgeEl) {
-        this.badgeEl.innerHTML = `<span class="pp-dot"></span>${this.count.toLocaleString()} WebGL Particles · Hover to Displace`;
+        this.badgeEl.innerHTML = `<span class="pp-dot"></span>Anurag Tiwari · Click or hover to burst`;
       }
 
       this.basePos = new Float32Array(this.count * 3);
@@ -354,8 +390,9 @@
       const py = this.pointer.y;
       const active = this.pointer.active;
 
-      this.tilt.x += (this.tilt.targetX - this.tilt.x) * 0.08;
-      this.tilt.y += (this.tilt.targetY - this.tilt.y) * 0.08;
+      this.burstEnergy *= 0.94;
+      this.tilt.x += (this.tilt.targetX - this.tilt.x) * 0.09;
+      this.tilt.y += (this.tilt.targetY - this.tilt.y) * 0.09;
 
       for (let i = 0; i < n; i++) {
         const idx = i * 3;
@@ -405,7 +442,10 @@
         gl.bindBuffer(gl.ARRAY_BUFFER, this.posBuf);
         gl.bufferSubData(gl.ARRAY_BUFFER, 0, this.currPos);
         gl.uniform2f(this.uTilt, this.tilt.x, this.tilt.y);
-        gl.uniform1f(this.uPointSize, (this.config.pointSize * (this.dpr || 1) * (this.width / 420)));
+        gl.uniform1f(
+          this.uPointSize,
+          this.config.pointSize * (1 + (this.burstEnergy || 0) * 0.48) * (this.dpr || 1) * (this.width / 420)
+        );
         gl.drawArrays(gl.POINTS, 0, this.count);
       } else if (this.ctx2d) {
         const ctx = this.ctx2d;
@@ -444,6 +484,7 @@
       if (this.rafId) cancelAnimationFrame(this.rafId);
       if (this.io) this.io.disconnect();
       this.canvas.removeEventListener('pointermove', this._onPointerMove);
+      this.canvas.removeEventListener('pointerdown', this._onPointerDown);
       this.canvas.removeEventListener('pointerleave', this._onPointerLeave);
       window.removeEventListener('resize', this._onResize);
       if (this.gl) {

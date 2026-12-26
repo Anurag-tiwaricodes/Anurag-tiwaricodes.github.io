@@ -1,23 +1,41 @@
 /**
- * VenomButton — Glossy Obsidian Symbiote Tendril CTA
- * Features an oversized cursor proximity zone, spring-physics dark tendrils & droplets
- * reaching toward the cursor, elastic snap recoil, and STRICT cursor: default !important.
+ * VenomButton — Liquid Obsidian Symbiote Tendril CTA
+ * SVG gooey metaball filter + spring-physics symbiote tendrils & droplets that ooze
+ * toward the cursor arrow and snap back elastically. Keeps strict `cursor: default !important`.
  */
 (function (global) {
   'use strict';
 
-  /* ================= CONFIG (Adjust tendril physics & thresholds) ================= */
   const DEFAULT_CONFIG = {
     label: "let's collaborate",
     href: '#contact',
-    proximityMargin: 54,     // Invisible tendril zone extending past the pill edges (px)
-    snapDistance: 92,        // Pull distance before tendrils thin and snap back
-    tendrilCount: 8,         // Number of organic anchor roots around the pill
-    dropletCount: 10,        // Orbiting dark symbiote droplets
-    springTension: 0.16,
+    proximityMargin: 66,
+    snapDistance: 108,
+    tendrilCount: 10,
+    dropletCount: 12,
+    springTension: 0.17,
     springFriction: 0.72,
     onClick: null,
   };
+
+  function ensureGooFilter() {
+    if (document.getElementById('venomSymbioteSvg')) return;
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.id = 'venomSymbioteSvg';
+    svg.setAttribute('aria-hidden', 'true');
+    svg.style.cssText = 'position:fixed;width:0;height:0;pointer-events:none;opacity:0;';
+    svg.innerHTML = `
+      <defs>
+        <filter id="venomGooFilter" x="-30%" y="-30%" width="160%" height="160%">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="5.5" result="blur" />
+          <feColorMatrix in="blur" mode="matrix"
+            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -9" result="goo" />
+          <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+        </filter>
+      </defs>
+    `;
+    document.body.appendChild(svg);
+  }
 
   class VenomButton {
     constructor(mount, userConfig = {}) {
@@ -30,10 +48,12 @@
       this.rafId = null;
 
       this.pointer = { x: 0, y: 0, inside: false, latched: false };
+      this.latchAmount = 0;
       this.tendrils = [];
       this.droplets = [];
-      this.btnBox = { x: 0, y: 0, w: 180, h: 48 };
+      this.btnBox = { x: 0, y: 0, w: 180, h: 48, cx: 90, cy: 24 };
 
+      ensureGooFilter();
       this._initDOM();
       this._initGeometry();
       this._initObserver();
@@ -45,14 +65,11 @@
       const m = this.config.proximityMargin;
       this.zone = document.createElement('div');
       this.zone.className = 'venom-zone';
-      // Critical requirement: keep native arrow cursor at all times
       this.zone.style.setProperty('cursor', 'default', 'important');
 
       this.hitZone = document.createElement('div');
       this.hitZone.className = 'venom-hit';
-      // Keep direct hit-zone tight so neighboring buttons/social links are never occluded;
-      // full 54px proximity reach is handled passively via window pointer tracking.
-      this.hitZone.style.inset = '-14px -18px';
+      this.hitZone.style.inset = '-16px -22px';
       this.hitZone.style.setProperty('cursor', 'default', 'important');
 
       this.canvas = document.createElement('canvas');
@@ -60,6 +77,7 @@
       this.canvas.style.inset = `-${m}px`;
       this.canvas.style.width = `calc(100% + ${m * 2}px)`;
       this.canvas.style.height = `calc(100% + ${m * 2}px)`;
+      this.canvas.style.filter = 'url(#venomGooFilter)';
       this.canvas.setAttribute('aria-hidden', 'true');
       this.canvas.style.setProperty('cursor', 'default', 'important');
 
@@ -102,9 +120,8 @@
           tipY: 0,
           vx: 0,
           vy: 0,
-          thickness: 4.8 + (i % 3) * 1.4,
-          wobblePhase: i * 1.37,
-          snapped: false,
+          thickness: 6.2 + (i % 3) * 1.9,
+          wobblePhase: i * 1.41,
         });
       }
 
@@ -114,8 +131,8 @@
           y: 0,
           vx: 0,
           vy: 0,
-          r: 2 + (i % 3) * 1.1,
-          phase: i * 0.85,
+          r: 3.2 + (i % 4) * 1.35,
+          phase: i * 0.78,
           active: 0,
         });
       }
@@ -149,8 +166,8 @@
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
       this.dpr = dpr;
-      this.zoneW = Math.max(100, cRect.width);
-      this.zoneH = Math.max(60, cRect.height);
+      this.zoneW = Math.max(120, cRect.width);
+      this.zoneH = Math.max(80, cRect.height);
       this.canvas.width = Math.round(this.zoneW * dpr);
       this.canvas.height = Math.round(this.zoneH * dpr);
 
@@ -159,8 +176,8 @@
         y: bRect.top - cRect.top,
         w: bRect.width,
         h: bRect.height,
-        cx: bRect.left - cRect.left + bRect.width / 2,
-        cy: bRect.top - cRect.top + bRect.height / 2,
+        cx: bRect.left - cRect.left + bRect.width * 0.5,
+        cy: bRect.top - cRect.top + bRect.height * 0.5,
       };
     }
 
@@ -171,7 +188,8 @@
         if (!rect.width || !rect.height) return;
         const x = e.clientX - rect.left;
         const y = e.clientY - rect.top;
-        const overSiblingLink = e.target && e.target.closest && e.target.closest('a, button') && !this.zone.contains(e.target);
+        const overSiblingLink =
+          e.target && e.target.closest && e.target.closest('a, button') && !this.zone.contains(e.target);
 
         if (!overSiblingLink && x >= 0 && x <= rect.width && y >= 0 && y <= rect.height) {
           this.pointer.x = x;
@@ -234,14 +252,14 @@
     _anchorOnPill(angle) {
       const { x, y, w, h } = this.btnBox;
       const r = h * 0.5;
-      const rx = w * 0.44;
+      const rx = w * 0.45;
       const ry = r - 2;
       const cx = x + w * 0.5;
       const cy = y + r;
       const px = cx + Math.cos(angle) * rx;
       const py = cy + Math.sin(angle) * ry;
       const edge = this._closestPointOnPill(px, py);
-      const seatDepth = Math.min(10, Math.max(4, r * 0.44));
+      const seatDepth = Math.min(11, Math.max(4, r * 0.46));
       return {
         x: edge.x - edge.nx * seatDepth,
         y: edge.y - edge.ny * seatDepth,
@@ -267,6 +285,20 @@
       this.rafId = requestAnimationFrame(tick);
     }
 
+    _drawRoundedPillMask(ctx) {
+      // Invisible anchor core matching pill geometry inside goo canvas so tendrils fuse smoothly into pill rim
+      const { x, y, w, h } = this.btnBox;
+      const inset = 3;
+      const px = x + inset;
+      const py = y + inset;
+      const pw = Math.max(20, w - inset * 2);
+      const ph = Math.max(16, h - inset * 2);
+      const pr = ph * 0.5;
+      ctx.beginPath();
+      ctx.roundRect ? ctx.roundRect(px, py, pw, ph, pr) : ctx.rect(px, py, pw, ph);
+      ctx.fill();
+    }
+
     _updateAndDraw(t) {
       if (!this.ctx) return false;
       const ctx = this.ctx;
@@ -277,14 +309,16 @@
       const closest = this._closestPointOnPill(this.pointer.x, this.pointer.y);
       const canLatch = this.pointer.inside && closest.distOutside < this.config.snapDistance;
       this.pointer.latched = canLatch;
+      this.latchAmount += ((canLatch ? 1 : 0) - this.latchAmount) * 0.18;
 
       let totalMotion = 0;
 
-      // Draw dark viscous symbiote tendrils
-      ctx.fillStyle = '#07080d';
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
-      ctx.lineWidth = 0.8;
+      ctx.fillStyle = '#06070c';
+      if (this.latchAmount > 0.05) {
+        this._drawRoundedPillMask(ctx);
+      }
 
+      // 1. Viscous symbiote tendril bridges
       for (let i = 0; i < this.tendrils.length; i++) {
         const td = this.tendrils[i];
         const anchor = this._anchorOnPill(td.angle);
@@ -296,15 +330,15 @@
         let targetX = anchor.x;
         let targetY = anchor.y;
 
-        if (canLatch && closest.distOutside > 1 && dist < this.config.snapDistance + 42 && dot > 0.14) {
-          const pull = Math.max(0.28, 1 - dist / (this.config.snapDistance + 48));
-          const wobble = Math.sin(t * 7 + td.wobblePhase) * 3.2;
-          targetX = anchor.x + dxToCursor * (0.68 + pull * 0.32) + wobble * -anchor.ny;
-          targetY = anchor.y + dyToCursor * (0.68 + pull * 0.32) + wobble * anchor.nx;
+        if (canLatch && closest.distOutside > 1 && dist < this.config.snapDistance + 52 && dot > 0.08) {
+          const pull = Math.max(0.32, 1 - dist / (this.config.snapDistance + 58));
+          const wobble = Math.sin(t * 7.5 + td.wobblePhase) * 4.2;
+          targetX = anchor.x + dxToCursor * (0.72 + pull * 0.28) + wobble * -anchor.ny;
+          targetY = anchor.y + dyToCursor * (0.72 + pull * 0.28) + wobble * anchor.nx;
         } else if (canLatch && closest.distOutside <= 1) {
-          const edgeProximity = Math.max(0, 1 - dist / Math.max(36, this.btnBox.w * 0.45));
-          if (edgeProximity > 0.25) {
-            const reachOut = anchor.seatDepth + 9 + edgeProximity * 10 + Math.sin(t * 6 + td.wobblePhase) * 2.5;
+          const edgeProximity = Math.max(0, 1 - dist / Math.max(42, this.btnBox.w * 0.48));
+          if (edgeProximity > 0.18) {
+            const reachOut = anchor.seatDepth + 14 + edgeProximity * 16 + Math.sin(t * 6.5 + td.wobblePhase) * 3.5;
             targetX = anchor.x + anchor.nx * reachOut;
             targetY = anchor.y + anchor.ny * reachOut;
           }
@@ -325,69 +359,79 @@
         const reach = Math.hypot(td.tipX - anchor.x, td.tipY - anchor.y);
         totalMotion += reach + Math.abs(td.vx) + Math.abs(td.vy);
 
-        if (reach > anchor.seatDepth + 1.5) {
+        if (reach > anchor.seatDepth + 2) {
           const dirX = (td.tipX - anchor.x) / reach;
           const dirY = (td.tipY - anchor.y) / reach;
           const perpX = -dirY;
           const perpY = dirX;
-          const baseHalf = td.thickness * (1 + Math.min(0.45, reach / 80));
-          const tipRadius = Math.max(1.4, td.thickness * 0.34 - reach * 0.015);
-          const midX = (anchor.x + td.tipX) * 0.5 + Math.sin(t * 6 + td.wobblePhase) * 3 * perpX;
-          const midY = (anchor.y + td.tipY) * 0.5 + Math.sin(t * 6 + td.wobblePhase) * 3 * perpY;
+          const baseHalf = td.thickness * (1 + Math.min(0.45, reach / 90));
+          const tipRadius = Math.max(2.6, td.thickness * 0.48 - reach * 0.015);
+          const midX = (anchor.x + td.tipX) * 0.5 + Math.sin(t * 6.5 + td.wobblePhase) * 4.5 * perpX;
+          const midY = (anchor.y + td.tipY) * 0.5 + Math.sin(t * 6.5 + td.wobblePhase) * 4.5 * perpY;
+
+          // Root flare dome for seamless metaball bridge
+          ctx.beginPath();
+          ctx.arc(anchor.x + dirX * (anchor.seatDepth * 0.65), anchor.y + dirY * (anchor.seatDepth * 0.65), baseHalf * 0.95, 0, Math.PI * 2);
+          ctx.fill();
 
           ctx.beginPath();
           ctx.moveTo(anchor.x + perpX * baseHalf, anchor.y + perpY * baseHalf);
-          ctx.quadraticCurveTo(midX + perpX * (baseHalf * 0.25), midY + perpY * (baseHalf * 0.25), td.tipX + perpX * tipRadius, td.tipY + perpY * tipRadius);
+          ctx.quadraticCurveTo(midX + perpX * (baseHalf * 0.34), midY + perpY * (baseHalf * 0.34), td.tipX + perpX * tipRadius, td.tipY + perpY * tipRadius);
           ctx.arc(td.tipX, td.tipY, tipRadius, Math.atan2(perpY, perpX), Math.atan2(-perpY, -perpX), true);
-          ctx.quadraticCurveTo(midX - perpX * (baseHalf * 0.25), midY - perpY * (baseHalf * 0.25), anchor.x - perpX * baseHalf, anchor.y - perpY * baseHalf);
+          ctx.quadraticCurveTo(midX - perpX * (baseHalf * 0.34), midY - perpY * (baseHalf * 0.34), anchor.x - perpX * baseHalf, anchor.y - perpY * baseHalf);
           ctx.closePath();
           ctx.fill();
-
-          // Subtle glossy rim highlight along stretched tendril edge
-          ctx.beginPath();
-          ctx.moveTo(anchor.x + perpX * (baseHalf * 0.55), anchor.y + perpY * (baseHalf * 0.55));
-          ctx.quadraticCurveTo(midX + perpX * (baseHalf * 0.16), midY + perpY * (baseHalf * 0.16), td.tipX, td.tipY);
-          ctx.stroke();
         }
       }
 
-      // Organic droplets detaching & snapping around the cursor tip
+      // 2. Cursor latch metaball orb (visible when cursor is outside pill in proximity)
+      if (canLatch && closest.distOutside > 2) {
+        const orbR = Math.max(4, 12.5 - closest.distOutside * 0.055);
+        ctx.beginPath();
+        ctx.arc(this.pointer.x, this.pointer.y, orbR, 0, Math.PI * 2);
+        ctx.fillStyle = '#06070c';
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(this.pointer.x - orbR * 0.28, this.pointer.y - orbR * 0.28, Math.max(1.2, orbR * 0.26), 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.fill();
+      }
+
+      // 3. Orbiting liquid droplets detaching around cursor
       for (let i = 0; i < this.droplets.length; i++) {
         const d = this.droplets[i];
         const targetActive = canLatch ? 1 : 0;
-        d.active += (targetActive - d.active) * 0.14;
-        const orbitA = t * 2.4 + d.phase;
-        const tx = canLatch
-          ? this.pointer.x + Math.cos(orbitA) * (8 + (i % 3) * 5)
-          : closest.x;
-        const ty = canLatch
-          ? this.pointer.y + Math.sin(orbitA) * (8 + (i % 3) * 5)
-          : closest.y;
+        d.active += (targetActive - d.active) * 0.16;
+        const orbitA = t * 2.8 + d.phase;
+        const spread = 10 + (i % 3) * 6;
+        const tx = canLatch ? this.pointer.x + Math.cos(orbitA) * spread : closest.x;
+        const ty = canLatch ? this.pointer.y + Math.sin(orbitA) * spread : closest.y;
 
         if (!d.x && !d.y) {
           d.x = closest.x;
           d.y = closest.y;
         }
-        d.vx = (d.vx + (tx - d.x) * 0.13) * 0.76;
-        d.vy = (d.vy + (ty - d.y) * 0.13) * 0.76;
+        d.vx = (d.vx + (tx - d.x) * 0.15) * 0.74;
+        d.vy = (d.vy + (ty - d.y) * 0.15) * 0.74;
         d.x += d.vx;
         d.y += d.vy;
 
         if (d.active > 0.06) {
           ctx.beginPath();
           ctx.arc(d.x, d.y, d.r * d.active, 0, Math.PI * 2);
-          ctx.fillStyle = '#07080d';
+          ctx.fillStyle = '#06070c';
           ctx.fill();
           ctx.beginPath();
-          ctx.arc(d.x - d.r * 0.28, d.y - d.r * 0.28, Math.max(0.5, d.r * 0.32 * d.active), 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255,255,255,0.45)';
+          ctx.arc(d.x - d.r * 0.25, d.y - d.r * 0.25, Math.max(0.6, d.r * 0.28 * d.active), 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
           ctx.fill();
           totalMotion += 1;
         }
       }
 
       ctx.restore();
-      return canLatch || totalMotion > 0.35;
+      return canLatch || totalMotion > 0.35 || this.latchAmount > 0.04;
     }
 
     destroy() {

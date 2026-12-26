@@ -63,7 +63,7 @@ Co-developed with Priya Kumari | GitHub: github.com/Anurag-tiwaricodes/axiom-eng
 ACHIEVEMENTS & CERTIFICATIONS
 • Won 1st Place at Protothon Hackathon (2026) as Team Byteforce Lead for LogLens
   UI/UX and product execution.
-• Directed Team ASTRA as Team Leader at Techashy 2.0 Hackathon, IIT Kottayam
+• Directed Team ASTRA as Team Leader at Techashy 2.0 Hackathon, IIIT Kottayam
   (2026), building the ASTRA-I video analytics app.
 • Competed in Praxis PM Case Study (IIT Patna x Gradient Learning), DevForge
   (Yugaantar '26), and Hackday (Unstop, Nov 2026).

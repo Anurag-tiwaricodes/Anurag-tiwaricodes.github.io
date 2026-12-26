@@ -34,12 +34,12 @@
       </a>
 
       <nav class="links" id="navLinks" aria-label="Main navigation">
+        <a href="#studio">3D Studio</a>
         <a href="#about">About</a>
-        <a href="#skills">Skills</a>
         <a href="#projects">Projects</a>
-        <a href="#highlights">Showcase</a>
         <a href="#oss">Open Source</a>
         <a href="#achievements">Achievements</a>
+        <a href="#id-card">ID Card</a>
         <a href="#contact">Contact</a>
       </nav>
 
@@ -65,7 +65,7 @@
             Open to frontend internships · hackathons · OSS collabs
           </span>
 
-          <h1>Hi, I'm <span class="grad-text">Anurag Tiwari</span></h1>
+          <h1>Hi, I'm <span class="grad-text hero-name-hit" id="heroName">Anurag Tiwari</span></h1>
 
           <div class="typed-wrap">
             <span class="typed-prompt">$</span>
@@ -74,15 +74,15 @@
           </div>
 
           <p class="hero-desc">
-            Frontend Developer from Bangalore building responsive interfaces and shipping AI-assisted web apps —
+            Frontend Developer in Bangalore building responsive interfaces and shipping web products —
             <strong>15 merged PRs</strong> across <strong>11 open-source repositories</strong> including
-            <strong>checkstyle</strong> and <strong>mitmproxy</strong>. 1st place winner of Protothon as
-            <strong>Team Byteforce</strong> lead.
+            <strong>checkstyle</strong> and <strong>mitmproxy</strong>. Protothon winner leading
+            <strong>Team Byteforce</strong>.
           </p>
 
           <div class="btn-row">
             <div class="venom-mount" id="heroVenomMount"></div>
-            <a class="btn ghost" href="#projects">View Work ↓</a>
+            <a class="btn ghost" href="#studio">3D Studio Room ↓</a>
             <a class="btn ghost" href="resume.pdf" target="_blank" rel="noopener">Resume PDF ↗</a>
             <button class="btn ghost" id="heroCopyEmail" type="button">Copy Email</button>
           </div>
@@ -108,7 +108,22 @@
     </section>
 
     <!-- ================= 2. LIQUID DISTORTION SCROLL MELT ================= -->
-    <section id="liquidTransitionMount" aria-label="Liquid scroll transition"></section>
+    <section id="liquidTransitionMount" aria-label="Transition divider"></section>
+
+    <!-- ================= 3D DEVELOPER STUDIO ROOM (LED TV + PROJECT DICE) ================= -->
+    <section id="studio" class="band">
+      <div class="container">
+        <div class="reveal">
+          <span class="eyebrow">Interactive 3D Studio</span>
+          <h2 class="sec">Step into the workspace.</h2>
+          <p class="sub">
+            Click anywhere inside the room to move to the desk, then pick up any project block
+            to place it onto the dock and play its live reel on the LED television.
+          </p>
+        </div>
+        <div id="threeDRoomMount" class="reveal" style="--d:90ms"></div>
+      </div>
+    </section>
 
     <!-- ================= TICKER ================= -->
     <div class="ticker" aria-hidden="true">
@@ -131,8 +146,8 @@
     <section id="about">
       <div class="container">
         <div class="reveal">
-          <span class="eyebrow">// about &amp; experimental ascii</span>
-          <h2 class="sec">Code. Contribute. Ship.</h2>
+          <span class="eyebrow">About</span>
+          <h2 class="sec">Built by shipping real software.</h2>
         </div>
 
         <div class="about-grid">
@@ -185,9 +200,9 @@
     <section id="skills" class="band">
       <div class="container">
         <div class="reveal">
-          <span class="eyebrow">// skills</span>
-          <h2 class="sec">My Toolkit</h2>
-          <p class="sub">Honest frontend fundamentals first, paired with project experience in modern UI ecosystems and AI-assisted workflows.</p>
+          <span class="eyebrow">Capabilities</span>
+          <h2 class="sec">Core tools &amp; workflows.</h2>
+          <p class="sub">Frontend fundamentals first, paired with project experience across modern React/Next.js UIs and AI-assisted tooling.</p>
         </div>
 
         <div class="skill-grid">
@@ -292,9 +307,9 @@
     <section id="highlights" class="band">
       <div class="container">
         <div class="reveal">
-          <span class="eyebrow">// featured showcase</span>
-          <h2 class="sec">Interactive Highlights</h2>
-          <p class="sub">Hover any panel (or tap on mobile) to expand the spotlight card while siblings softly step back.</p>
+          <span class="eyebrow">Highlights</span>
+          <h2 class="sec">Selected Snapshots</h2>
+          <p class="sub">Hover any panel (or tap on mobile) to focus on one build while the others step back.</p>
         </div>
         <div id="imageAccordionMount"></div>
       </div>
@@ -304,9 +319,9 @@
     <section id="oss">
       <div class="container">
         <div class="reveal">
-          <span class="eyebrow">// open source</span>
+          <span class="eyebrow">Open Source</span>
           <h2 class="sec">15 Merged PRs across 11 Repositories</h2>
-          <p class="sub">Reviewed and accepted contributions across flagship developer tooling and web repositories.</p>
+          <p class="sub">Reviewed and accepted contributions across developer tooling and web repositories.</p>
         </div>
 
         <div class="oss-layout">
@@ -454,8 +469,8 @@
     <section id="achievements" class="band">
       <div class="container">
         <div class="reveal">
-          <span class="eyebrow">// achievements &amp; certs</span>
-          <h2 class="sec">Proof of Work</h2>
+          <span class="eyebrow">Milestones</span>
+          <h2 class="sec">Competitions &amp; Certifications</h2>
         </div>
 
         <div class="ach-grid">
@@ -473,7 +488,7 @@
               <div class="ach-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div>
               <span class="ach-year">2026</span>
             </div>
-            <h3>Team Leader — Techashy 2.0, IIT Kottayam</h3>
+            <h3>Team Leader — Techashy 2.0, IIIT Kottayam</h3>
             <p>Led Team ASTRA building ASTRA-I, an AI-powered video analytics platform.</p>
           </div>
 
@@ -516,8 +531,20 @@
       </div>
     </section>
 
+    <!-- ================= DEVELOPER ID CARD ================= -->
+    <section id="id-card">
+      <div class="container">
+        <div class="reveal" style="text-align:center;max-width:600px;margin:0 auto">
+          <span class="eyebrow">Developer Pass</span>
+          <h2 class="sec">Credentials &amp; ID Card</h2>
+          <p class="sub" style="margin:0 auto">Move your cursor to tilt the holographic pass, or click the card to flip for quick links and credentials.</p>
+        </div>
+        <div id="idCardMount" class="reveal" style="--d:80ms"></div>
+      </div>
+    </section>
+
     <!-- ================= 6. CONTACT CTA (REUSED VENOM BUTTON) ================= -->
-    <section id="contact">
+    <section id="contact" class="band">
       <div class="container">
         <div class="contact-box reveal">
           <h2>Let's build something together</h2>
@@ -540,8 +567,8 @@
   </main>
 
   <footer>
-    <p>© <span id="year">2026</span> Anurag Tiwari · Frontend Developer · Crafted with WebGL, Canvas &amp; Vanilla JS</p>
-    <p class="hint">Tip: try the Konami code (↑ ↑ ↓ ↓ ← → ← → B A)</p>
+    <p>© <span id="year">2026</span> Anurag Tiwari · Bangalore, India</p>
+    <p class="hint">Try the Konami code (↑ ↑ ↓ ↓ ← → ← → B A)</p>
   </footer>
 
   <dialog id="projectDialog" aria-labelledby="dialogTitle">
@@ -554,18 +581,52 @@
     <div class="dialog-body" id="dialogBody"></div>
   </dialog>
 
+  <dialog id="collabDialog" aria-labelledby="collabTitle">
+    <div class="dialog-head">
+      <h2 id="collabTitle">Let's Collaborate</h2>
+      <button class="icon-btn" id="closeCollab" type="button" aria-label="Close collaborate dialog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body">
+      <p>Open for <strong>frontend internships</strong>, <strong>hackathon builds</strong>, and <strong>open-source collaborations</strong>. Reach me directly below:</p>
+      <div class="collab-quick-row">
+        <button class="btn primary small" id="collabCopyEmailBtn" type="button">Copy anurag18.05tiwari@gmail.com</button>
+        <a class="btn ghost small" href="https://www.linkedin.com/in/anurag-tiwari-2b1913427/" target="_blank" rel="noopener">LinkedIn ↗</a>
+        <a class="btn ghost small" href="https://github.com/Anurag-tiwaricodes" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn ghost small" href="resume.pdf" target="_blank" rel="noopener">Resume PDF ↗</a>
+      </div>
+      <form class="collab-form" id="collabForm">
+        <div>
+          <label for="collabSender">Your Name / Org</label>
+          <input id="collabSender" type="text" placeholder="e.g. Priya · Tech Team" required />
+        </div>
+        <div>
+          <label for="collabMessage">What are we building?</label>
+          <textarea id="collabMessage" placeholder="Frontend internship opportunity, hackathon invite, or project collab..." required></textarea>
+        </div>
+        <div class="collab-quick-row" style="margin:4px 0 0">
+          <button class="btn primary small" type="submit">Copy Note &amp; Open Email App ↗</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <button id="toTop" type="button" aria-label="Back to top">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>
   </button>
   <canvas id="confetti"></canvas>
   <div id="toast" role="status" aria-live="polite"></div>
 
+  <script defer src="src/components/VenomCursor.js"></script>
   <script defer src="src/components/ParticlePortrait.js"></script>
   <script defer src="src/components/VenomButton.js"></script>
   <script defer src="src/components/LiquidDistortion.js"></script>
+  <script defer src="src/components/ThreeDProjectRoom.js"></script>
   <script defer src="src/components/SpiralGallery.js"></script>
   <script defer src="src/components/ImageAccordion.js"></script>
   <script defer src="src/components/AsciiAnimation.js"></script>
+  <script defer src="src/components/DeveloperIdCard.js"></script>
   <script defer src="src/main.js"></script>
 </body>
 </html>

@@ -179,6 +179,8 @@
     {
       id: 'loglens',
       num: '01',
+      color: '#38bdf8',
+      shortTag: 'LOGLENS',
       badge: '1st Place — Protothon',
       image: 'assets/cards/loglens.svg',
       title: 'LogLens',
@@ -202,6 +204,8 @@
     {
       id: 'oncall',
       num: '02',
+      color: '#10b981',
+      shortTag: 'ONCALL',
       badge: 'AI Agent · Live',
       image: 'assets/cards/oncall-memory.svg',
       title: 'OnCall Memory',
@@ -225,6 +229,8 @@
     {
       id: 'axiom',
       num: '03',
+      color: '#f59e0b',
+      shortTag: 'AXIOM',
       badge: 'AI × 3D Physics',
       image: 'assets/cards/axiom-engine.svg',
       title: 'Axiom Engine',
@@ -248,6 +254,8 @@
     {
       id: 'oss-flagship',
       num: '04',
+      color: '#818cf8',
+      shortTag: 'OSS PRs',
       badge: 'Flagship OSS',
       image: 'assets/cards/oss-flagship.svg',
       title: 'checkstyle & mitmproxy',
@@ -271,6 +279,8 @@
     {
       id: 'oss-security',
       num: '05',
+      color: '#ec4899',
+      shortTag: 'SECURITY',
       badge: 'WoCS Level-2 × 4',
       image: 'assets/cards/oss-security.svg',
       title: 'Security & Reliability PRs',
@@ -326,6 +336,57 @@
     });
   }
 
+  /* ---------- COLLABORATE MODAL ---------- */
+  const collabDialog = document.getElementById('collabDialog');
+  const closeCollabBtn = document.getElementById('closeCollab');
+  const collabCopyBtn = document.getElementById('collabCopyEmailBtn');
+  const collabForm = document.getElementById('collabForm');
+
+  function openCollabModal() {
+    if (collabDialog) {
+      collabDialog.showModal();
+    } else {
+      const contactEl = document.getElementById('contact');
+      if (contactEl) contactEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+      copyEmail();
+    }
+  }
+
+  if (closeCollabBtn && collabDialog) {
+    closeCollabBtn.addEventListener('click', () => collabDialog.close());
+    collabDialog.addEventListener('click', e => {
+      if (e.target === collabDialog) collabDialog.close();
+    });
+  }
+
+  if (collabCopyBtn) {
+    collabCopyBtn.addEventListener('click', async () => {
+      await copyEmail();
+      collabCopyBtn.textContent = 'Copied ✓';
+      setTimeout(() => {
+        collabCopyBtn.textContent = `Copy ${EMAIL}`;
+      }, 2200);
+    });
+  }
+
+  if (collabForm) {
+    collabForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      const sender = (document.getElementById('collabSender') || {}).value || '';
+      const msg = (document.getElementById('collabMessage') || {}).value || '';
+      const bodyText = `Hi Anurag,\n\n${msg}\n\n— ${sender}`;
+      try {
+        await navigator.clipboard.writeText(bodyText);
+        toast('Message copied to clipboard! Opening email...');
+      } catch {
+        toast('Opening email composer...');
+      }
+      const subject = encodeURIComponent(`Collaboration inquiry from ${sender || 'Portfolio Visitor'}`);
+      const body = encodeURIComponent(bodyText);
+      window.location.href = `mailto:${EMAIL}?subject=${subject}&body=${body}`;
+    });
+  }
+
   /* ---------- QUICK ACCESS ACCESSIBILITY PROJECT LIST ---------- */
   const quickProjectsEl = document.getElementById('quickProjects');
   if (quickProjectsEl) {
@@ -359,21 +420,34 @@
     openProjectModal(p);
   });
 
-  /* ---------- MOUNT 6 SIGNATURE INTERACTIVE EFFECTS ---------- */
+  /* ---------- MOUNT INTERACTIVE EFFECTS ---------- */
+  let portraitFx = null;
   if (FX.ParticlePortrait) {
-    new FX.ParticlePortrait('#particlePortraitMount', {
+    portraitFx = new FX.ParticlePortrait('#particlePortraitMount', {
       imageSrc: 'profile.jpg',
     });
+  }
+
+  if (FX.VenomCursor) {
+    new FX.VenomCursor({
+      heroSelector: '#top',
+      nameSelector: '#heroName',
+    });
+  }
+
+  const heroNameEl = document.getElementById('heroName');
+  if (heroNameEl && portraitFx) {
+    heroNameEl.addEventListener('click', () => portraitFx.triggerBurst(0, 0));
   }
 
   if (FX.VenomButton) {
     new FX.VenomButton('#heroVenomMount', {
       label: "let's collaborate",
-      href: '#contact',
+      onClick: () => openCollabModal(),
     });
     new FX.VenomButton('#contactVenomMount', {
       label: "let's collaborate",
-      href: `mailto:${EMAIL}`,
+      onClick: () => openCollabModal(),
     });
   }
 
@@ -383,12 +457,19 @@
     });
   }
 
+  if (FX.ThreeDProjectRoom) {
+    new FX.ThreeDProjectRoom('#threeDRoomMount', {
+      projects,
+      onInspect: item => openProjectModal(item),
+    });
+  }
+
   if (FX.SpiralGallery) {
     new FX.SpiralGallery('#spiralGalleryMount', {
       headline: "Things I've Built",
-      eyebrow: '// 3d spiral showcase',
+      eyebrow: 'Project Orbit',
       subtext:
-        'Projects & open-source highlights orbiting in 3D space. Drag, scroll, or click any card for the full case study.',
+        'Projects and open-source work orbiting in 3D space. Drag, scroll, or click any card to inspect the full case study.',
       items: projects,
       onSelect: item => openProjectModal(item),
     });
@@ -435,7 +516,7 @@
         },
         {
           image: 'assets/cards/team-astra.svg',
-          tag: 'IIT Kottayam · 2026',
+          tag: 'IIIT Kottayam · 2026',
           kicker: 'Team Leader · Team ASTRA',
           title: 'Techashy 2.0 & WoCS',
           subtitle: 'Led Team ASTRA on ASTRA-I video analytics alongside 4 Level-2 recognitions in Winter of Code Science.',
@@ -449,7 +530,16 @@
   if (FX.AsciiAnimation) {
     new FX.AsciiAnimation('#asciiMount', {
       videoSrc: '',
-      label: 'ANURAG_LAB // MONOSPACE ASCII STREAM',
+      label: 'studio-feed.txt',
+    });
+  }
+
+  if (FX.DeveloperIdCard) {
+    new FX.DeveloperIdCard('#idCardMount', {
+      photoSrc: 'profile.jpg',
+      email: EMAIL,
+      resumeHref: 'resume.pdf',
+      onCopyEmail: () => copyEmail(),
     });
   }
 

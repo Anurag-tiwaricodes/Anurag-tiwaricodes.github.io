@@ -51,14 +51,10 @@
       this.container.innerHTML = `
         <div class="ascii-bar">
           <span class="ascii-title">${this.config.label}</span>
-          <span class="ascii-counter" data-ascii-counter>FRAME 0000 · ${this.cols}×${this.rows}</span>
+          <span class="ascii-counter" data-ascii-counter>FRAME 0000</span>
         </div>
         <div class="ascii-stage">
           <pre class="ascii-pre" aria-label="Looping ASCII motion graphic"></pre>
-        </div>
-        <div class="ascii-bar" style="border-top:1px solid rgba(148,163,184,0.15);border-bottom:none;color:#64748b;">
-          <span>char ramp: " .:-=+*#%@"</span>
-          <span>hover for cursor ripple</span>
         </div>
       `;
       this.preEl = this.container.querySelector('.ascii-pre');

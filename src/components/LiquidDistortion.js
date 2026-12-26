@@ -44,8 +44,7 @@
           <div class="ld-fade-top" aria-hidden="true"></div>
           <div class="ld-fade-bottom" aria-hidden="true"></div>
           <div class="container ld-caption">
-            <span class="ld-pill">Scroll Melt · WebGL GLSL Displacement</span>
-            <p class="ld-sub">Frontend architecture, open-source engineering, and AI-assisted web craft — flowing from identity into proof of work.</p>
+            <p class="ld-sub">Bangalore, India · Interfaces, frontend systems &amp; open-source craft.</p>
           </div>
         </div>
       `;
