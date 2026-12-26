@@ -1,28 +1,24 @@
-# Anurag Tiwari — Portfolio & Resume
+# Anurag Tiwari — Frontend Developer Portfolio & ATS Resume
 
-Complete single-file portfolio (`index.html`) paired with an ATS-friendly 1-page resume (`resume.pdf`, generated from `resume.html`, plus plain text in `resume.txt`).
+Interactive GitHub Pages portfolio (`https://anurag-tiwaricodes.github.io/`) paired with an ATS-optimized 1-page Frontend Developer resume (`resume.pdf`).
 
-## Files
+## Architecture & Interactive Effects
 
-- `index.html` — Responsive portfolio site with dark/light theme toggle, animated OSS merge terminal, project case-study modals, filterable open-source PR log, copy-email toast, and Konami-code easter egg.
-- `resume.pdf` — Ready-to-submit 1-page ATS-friendly PDF resume with clickable project and social links (linked directly from the portfolio's **Resume PDF** buttons).
-- `resume.html` — Editable HTML/CSS print template used to generate `resume.pdf`.
-- `resume.txt` — Plain-text resume copy for Overleaf, FlowCV, or application forms.
+- `index.html` & `src/main.js` — Main portfolio layout matching the dark/light Indigo-Cyan design system (`Space Grotesk`, `Inter`, `JetBrains Mono`).
+- `src/styles/effects.css` — Shared styling, responsive rules, `prefers-reduced-motion` safeguards, and strict `cursor: default !important` enforcement for `VenomButton`.
+- `src/components/ParticlePortrait.js` — Hero WebGL 3D point-cloud portrait from `profile.jpg` with luminance Z-relief and spring cursor displacement.
+- `src/components/VenomButton.js` — Glossy obsidian pill CTA (`#heroVenomMount` and `#contactVenomMount`) with Canvas spring-physics symbiote tendrils & standard arrow cursor lock.
+- `src/components/LiquidDistortion.js` — Scroll-driven WebGL GLSL Simplex-noise melt transition between Hero and Stats/About.
+- `src/components/SpiralGallery.js` — 3D helical orbiting project showcase with drag/wheel inertia and Case Study modal triggers.
+- `src/components/ImageAccordion.js` — Expand, squeeze & `blur(5px)` horizontal showcase panels (`#highlights`).
+- `src/components/AsciiAnimation.js` — Real-time monospace ASCII stream (` .:-=+*#%@`) with cursor ripple and optional `videoSrc` config hook.
+- `assets/cards/*.svg` — Vector project/highlight card visuals.
+- `resume.pdf`, `resume.html`, `resume.txt` — 1-page Frontend Developer ATS resume.
 
 ## Updating the Resume PDF
-
-1. Edit `resume.html`.
-2. Open `resume.html` in Chrome and print/save as PDF with **Margins: None** (the `@page` CSS sets the `0.42in / 0.5in` margins) and **Headers and footers: unchecked**, or run:
 
 ```bash
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --headless=new --disable-gpu --no-pdf-header-footer \
   --print-to-pdf="resume.pdf" "file://$(pwd)/resume.html"
 ```
-
-## Deploying to GitHub Pages (Free)
-
-1. Create a public GitHub repository named `anurag-tiwaricodes.github.io`.
-2. Upload `index.html` and `resume.pdf` (you can include `resume.html`, `resume.txt`, and `README.md` or just `index.html` + `resume.pdf`).
-3. Go to **Settings → Pages**, set **Source** to `Deploy from a branch` (`main` / `/ (root)`), and save.
-4. Your portfolio will be live at `https://anurag-tiwaricodes.github.io` and your resume at `https://anurag-tiwaricodes.github.io/resume.pdf`.

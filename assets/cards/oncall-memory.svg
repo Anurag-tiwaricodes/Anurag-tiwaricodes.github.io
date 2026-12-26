@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 540" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="540" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111936"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="540" fill="url(#bg)"/>
+  <circle cx="660" cy="90" r="180" fill="#34d399" fill-opacity="0.1"/>
+  <circle cx="140" cy="460" r="180" fill="#6366f1" fill-opacity="0.12"/>
+  <rect x="44" y="42" width="712" height="456" rx="18" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+  <circle cx="72" cy="70" r="6" fill="#ef4444"/>
+  <circle cx="94" cy="70" r="6" fill="#f59e0b"/>
+  <circle cx="116" cy="70" r="6" fill="#22c55e"/>
+  <rect x="72" y="108" width="220" height="32" rx="8" fill="#1e293b"/>
+  <rect x="86" y="119" width="120" height="10" rx="5" fill="url(#accent)"/>
+  <rect x="72" y="160" width="310" height="120" rx="12" fill="#131d33" stroke="#1e293b"/>
+  <rect x="92" y="182" width="180" height="12" rx="6" fill="#f1f5f9"/>
+  <rect x="92" y="206" width="250" height="8" rx="4" fill="#64748b"/>
+  <rect x="92" y="224" width="210" height="8" rx="4" fill="#475569"/>
+  <rect x="92" y="246" width="90" height="18" rx="9" fill="#059669" fill-opacity="0.25"/>
+  <rect x="404" y="160" width="324" height="120" rx="12" fill="#131d33" stroke="#34d399" stroke-opacity="0.4"/>
+  <path d="M428 248 L472 218 L516 232 L568 188 L624 205 L698 175" stroke="url(#accent)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="568" cy="188" r="6" fill="#34d399"/>
+  <circle cx="698" cy="175" r="6" fill="#38bdf8"/>
+  <rect x="72" y="304" width="656" height="160" rx="12" fill="#090e1c" stroke="#1e293b"/>
+  <rect x="96" y="328" width="160" height="10" rx="5" fill="#818cf8"/>
+  <rect x="96" y="354" width="540" height="9" rx="4.5" fill="#334155"/>
+  <rect x="96" y="376" width="480" height="9" rx="4.5" fill="#334155"/>
+  <rect x="96" y="398" width="590" height="9" rx="4.5" fill="#1e293b"/>
+  <rect x="96" y="424" width="130" height="22" rx="8" fill="url(#accent)"/>
+</svg>
