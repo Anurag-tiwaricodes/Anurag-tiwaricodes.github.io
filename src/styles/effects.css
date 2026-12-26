@@ -238,8 +238,8 @@
 
 .sg-stage {
   position: relative;
-  height: 470px;
-  perspective: 1250px;
+  height: 430px;
+  perspective: 1300px;
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -259,17 +259,18 @@
 }
 
 .sg-controls-bar {
-  position: absolute;
-  bottom: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 60;
-  display: inline-flex;
+  position: relative;
+  z-index: 5;
+  margin: 16px auto 0;
+  width: fit-content;
+  max-width: 100%;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 10px;
   padding: 6px 10px;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--card) 86%, transparent);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
   backdrop-filter: blur(10px);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
@@ -656,7 +657,7 @@
   }
 
   .sg-stage {
-    height: 430px;
+    height: 390px;
   }
 }
 
@@ -684,7 +685,7 @@
   }
 
   .sg-stage {
-    height: 390px;
+    height: 350px;
   }
 
   .sg-card {

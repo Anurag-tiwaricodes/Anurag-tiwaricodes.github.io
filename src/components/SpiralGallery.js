@@ -45,11 +45,11 @@
       this.container.innerHTML = `
         <div class="sg-stage" role="region" aria-label="Memories during work 3D gallery">
           <div class="sg-orbit"></div>
-          <div class="sg-controls-bar">
-            <button class="sg-ctrl-btn" type="button" data-sg-dir="-1" aria-label="Previous memory">← Prev</button>
-            <span class="sg-hint">Drag, wheel, or click any memory</span>
-            <button class="sg-ctrl-btn" type="button" data-sg-dir="1" aria-label="Next memory">Next →</button>
-          </div>
+        </div>
+        <div class="sg-controls-bar">
+          <button class="sg-ctrl-btn" type="button" data-sg-dir="-1" aria-label="Previous memory">← Prev</button>
+          <span class="sg-hint">Drag, wheel, or click any memory</span>
+          <button class="sg-ctrl-btn" type="button" data-sg-dir="1" aria-label="Next memory">Next →</button>
         </div>
       `;
 
@@ -193,20 +193,24 @@
         const theta = this.angle + (i / n) * Math.PI * 2;
         const x = Math.sin(theta) * rx;
         const z = Math.cos(theta) * rz;
-        const y = Math.cos(theta) * verticalTilt + Math.sin(theta * 2 + i * 0.4) * pitch - 18;
+        const y = Math.cos(theta) * verticalTilt + Math.sin(theta * 2 + i * 0.4) * pitch - 4;
 
         const depth = (z + rz) / (2 * rz);
-        const scale = (isCompact ? 0.56 : 0.6) + depth * (isCompact ? 0.42 : 0.44);
-        const opacity = 0.08 + Math.pow(depth, 1.45) * 0.92;
+        const scale = (isCompact ? 0.56 : 0.62) + depth * (isCompact ? 0.42 : 0.42);
+        const opacity = depth >= 0.42 ? 1 : Math.max(0.05, (depth - 0.1) / 0.32);
         const rotY = -Math.sin(theta) * 20;
-        const blur = depth < 0.34 ? (0.34 - depth) * 3.8 : 0;
+        const blur = depth < 0.35 ? (0.35 - depth) * 4.2 : 0;
+        const bright = depth < 0.65 ? (0.76 + (depth / 0.65) * 0.24) : 1;
 
         const card = this.cards[i];
         card.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
         card.style.opacity = opacity.toFixed(3);
         card.style.zIndex = String(Math.round(depth * 50) + 5);
-        card.style.filter = blur > 0.2 ? `blur(${blur.toFixed(1)}px)` : 'none';
-        card.style.pointerEvents = depth > 0.22 ? 'auto' : 'none';
+        const filters = [];
+        if (blur > 0.2) filters.push(`blur(${blur.toFixed(1)}px)`);
+        if (bright < 0.99) filters.push(`brightness(${bright.toFixed(2)})`);
+        card.style.filter = filters.length ? filters.join(' ') : 'none';
+        card.style.pointerEvents = depth > 0.26 ? 'auto' : 'none';
         card.classList.toggle('is-front', depth > 0.78);
       }
     }
