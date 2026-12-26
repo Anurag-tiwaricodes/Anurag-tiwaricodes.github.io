@@ -186,12 +186,12 @@
 
       // Key highlights on bottom-left
       const bullets = (p.highlights || []).slice(0, 2);
-      ctx.font = '500 17px "Inter", sans-serif';
+      ctx.font = '500 16px "Inter", sans-serif';
       bullets.forEach((b, idx) => {
         ctx.fillStyle = accent;
-        ctx.fillText('▸', 44, 412 + idx * 42);
+        ctx.fillText('▸', 44, 412 + idx * 44);
         ctx.fillStyle = '#94a3b8';
-        this._wrapText(ctx, b.slice(0, 62), 68, 412 + idx * 42, 420, 24);
+        this._wrapText(ctx, b.slice(0, 56), 68, 412 + idx * 44, 416, 22);
       });
 
       // Right Live Animated Simulation Stage inside the TV!
@@ -491,10 +491,10 @@
     _setRoomFocus(inside) {
       this.insideRoom = inside;
       if (inside) {
-        this.camState.targetYaw = 0.04;
-        this.camState.targetPitch = 0.19;
-        this.camState.targetDist = 5.45;
-        this.camState.targetLookY = 1.85;
+        this.camState.targetYaw = 0.03;
+        this.camState.targetPitch = 0.16;
+        this.camState.targetDist = 6.35;
+        this.camState.targetLookY = 2.02;
         if (this.stepBtn) this.stepBtn.textContent = '← Overview';
         if (this.entryPrompt) this.entryPrompt.classList.add('is-hidden');
       } else {
@@ -668,9 +668,9 @@
       lampShade.rotation.z = -0.35;
       scene.add(lampShade);
 
-      // Large Widescreen LED Television
+      // Large Widescreen LED Television elevated cleanly above the docked Dice
       const tvGroup = new THREE.Group();
-      tvGroup.position.set(0, 2.68, -1.72);
+      tvGroup.position.set(0, 2.9, -1.78);
       scene.add(tvGroup);
 
       // LED Ambient Backlight Halo Frame
@@ -685,11 +685,11 @@
       bezel.castShadow = true;
       tvGroup.add(bezel);
 
-      const tvNeck = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.56, 0.12), bezelMat);
-      tvNeck.position.set(0, -1.26, -0.02);
+      const tvNeck = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.72, 0.12), bezelMat);
+      tvNeck.position.set(0, -1.36, -0.02);
       tvGroup.add(tvNeck);
       const tvFoot = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.08, 0.52), bezelMat);
-      tvFoot.position.set(0, -1.48, 0.08);
+      tvFoot.position.set(0, -1.68, 0.08);
       tvGroup.add(tvFoot);
 
       // Live Dynamic LED Screen Mesh
@@ -826,6 +826,7 @@
       };
 
       this._onPointerUp = e => {
+        if (!this.drag.active) return;
         const wasMoved = this.drag.moved;
         this.drag.active = false;
         if (wasMoved) return;
