@@ -536,9 +536,16 @@
       if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
       this.renderer = renderer;
 
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      this.themeTarget = isDark ? 1 : 0;
+      this.themeBlend = this.themeTarget;
+      this.cityWindowMats = [];
+      this.beaconMats = [];
+      this.windowGlassMats = [];
+
       const scene = new THREE.Scene();
-      scene.background = new THREE.Color('#090d16');
-      scene.fog = new THREE.Fog('#090d16', 18, 42);
+      scene.background = new THREE.Color(isDark ? '#070c1a' : '#8ec1ef');
+      scene.fog = new THREE.Fog(isDark ? '#0a1226' : '#a7d0f4', 16, 72);
       this.scene = scene;
 
       // Subtle PBR reflection environment via PMREM RoomEnvironment (zero external .hdr needed)
@@ -546,9 +553,9 @@
       this.pmrem = pmrem;
       this.envRT = pmrem.fromScene(new this.RoomEnvironment(), 0.04);
       scene.environment = this.envRT.texture;
-      if ('environmentIntensity' in scene) scene.environmentIntensity = 0.58;
+      if ('environmentIntensity' in scene) scene.environmentIntensity = isDark ? 0.42 : 0.72;
 
-      const camera = new THREE.PerspectiveCamera(48, 16 / 9, 0.03, 80);
+      const camera = new THREE.PerspectiveCamera(48, 16 / 9, 0.03, 120);
       camera.position.set(0.45, 1.48, 3.95);
       this.camera = camera;
 
@@ -556,20 +563,22 @@
       controls.target.set(0.0, 1.24, 2.26);
       controls.enableDamping = true;
       controls.dampingFactor = 0.065;
-      // Full unrestricted 360° horizontal orbit + unlimited zoom in/out in Free mode
+      // Room-bounded 360° horizontal orbit + full downward & upward pitch (no zooming past walls)
       controls.enablePan = true;
-      controls.zoomSpeed = 1.25;
+      controls.zoomSpeed = 1.15;
       controls.minAzimuthAngle = -Infinity;
       controls.maxAzimuthAngle = Infinity;
-      controls.minPolarAngle = 0.05;
-      controls.maxPolarAngle = Math.PI * 0.495;
-      controls.minDistance = 0.12;
-      controls.maxDistance = Infinity;
+      controls.minPolarAngle = 0.14;
+      controls.maxPolarAngle = Math.PI * 0.78;
+      controls.minDistance = 0.24;
+      controls.maxDistance = 3.25;
       controls.enabled = false;
       controls.update();
       this.controls = controls;
 
       this._setupLights();
+      this._setupSkyDomeAndStars();
+      this._setupThemeObserver();
 
       const gltfLoader = new this.GLTFLoader();
       const dracoLoader = new this.DRACOLoader();
@@ -618,6 +627,30 @@
       const THREE = this.THREE;
       const hemi = new THREE.HemisphereLight('#cbd5e1', '#182032', 0.45);
       this.scene.add(hemi);
+      this.hemiLight = hemi;
+
+      // Sun / Moon DirectionalLight outside left panoramic window casting mullion shadows on desk & floor
+      const sunLight = new THREE.DirectionalLight('#fff0d4', 2.8);
+      sunLight.position.set(-10.5, 6.2, 2.6);
+      sunLight.target.position.set(0.25, 0.45, -0.55);
+      sunLight.castShadow = true;
+      sunLight.shadow.mapSize.set(1024, 1024);
+      sunLight.shadow.camera.left = -3.8;
+      sunLight.shadow.camera.right = 3.8;
+      sunLight.shadow.camera.top = 3.6;
+      sunLight.shadow.camera.bottom = -3.6;
+      sunLight.shadow.camera.near = 2.5;
+      sunLight.shadow.camera.far = 24.0;
+      sunLight.shadow.bias = -0.0008;
+      this.scene.add(sunLight);
+      this.scene.add(sunLight.target);
+      this.sunLight = sunLight;
+
+      // Subtle warm city window bounce fill along interior left sill at night
+      const cityBounce = new THREE.PointLight('#ffbe6b', 0.0, 5.5, 1.4);
+      cityBounce.position.set(-2.9, 1.45, -0.32);
+      this.scene.add(cityBounce);
+      this.cityBounce = cityBounce;
 
       // Exterior hallway fill light (outside door in State 0)
       const hallLight = new THREE.PointLight('#93c5fd', 3.4, 5.2, 1.4);
@@ -630,7 +663,7 @@
       this.scene.add(doorwayWarm);
 
       // Architectural ceiling linear fixture inside studio
-      const ceilingLight = new THREE.PointLight('#fff1e0', 5.8, 9.5, 1.3);
+      const ceilingLight = new THREE.PointLight('#fff1e0', 5.0, 9.5, 1.3);
       ceilingLight.position.set(0.0, 2.52, -0.35);
       ceilingLight.castShadow = true;
       ceilingLight.shadow.mapSize.set(1024, 1024);
@@ -656,20 +689,208 @@
       this.tvBounce = tvBounce;
     }
 
+    _setupSkyDomeAndStars() {
+      const THREE = this.THREE;
+      // Exterior vertical sky dome surrounding city skyline
+      const skyGeo = new THREE.SphereGeometry(78, 24, 16);
+      this.skyUniforms = {
+        uTop: { value: new THREE.Color('#3e84d8') },
+        uHoriz: { value: new THREE.Color('#b9daf8') },
+        uLow: { value: new THREE.Color('#f7dfbf') },
+      };
+      const skyMat = new THREE.ShaderMaterial({
+        side: THREE.BackSide,
+        depthWrite: false,
+        fog: false,
+        uniforms: this.skyUniforms,
+        vertexShader: `
+          varying vec3 vWorldPos;
+          void main() {
+            vWorldPos = normalize(position);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uTop;
+          uniform vec3 uHoriz;
+          uniform vec3 uLow;
+          varying vec3 vWorldPos;
+          void main() {
+            float y = vWorldPos.y;
+            vec3 col = mix(uLow, uHoriz, smoothstep(-0.15, 0.12, y));
+            col = mix(col, uTop, smoothstep(0.08, 0.65, y));
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `,
+      });
+      this.skyDome = new THREE.Mesh(skyGeo, skyMat);
+      this.scene.add(this.skyDome);
+
+      // Subtle night starfield over upper-left horizon outside window
+      const sCount = 340;
+      const sPos = new Float32Array(sCount * 3);
+      for (let i = 0; i < sCount; i++) {
+        const theta = Math.random() * Math.PI * 2;
+        const phi = 0.12 + Math.random() * 1.15;
+        const r = 68;
+        sPos[i * 3] = Math.cos(theta) * Math.cos(phi) * r;
+        sPos[i * 3 + 1] = Math.sin(phi) * r;
+        sPos[i * 3 + 2] = Math.sin(theta) * Math.cos(phi) * r;
+      }
+      const sGeo = new THREE.BufferGeometry();
+      sGeo.setAttribute('position', new THREE.BufferAttribute(sPos, 3));
+      this.starMat = new THREE.PointsMaterial({
+        color: '#e2ecff',
+        size: 0.24,
+        transparent: true,
+        opacity: this.themeBlend * 0.85,
+        fog: false,
+      });
+      this.starField = new THREE.Points(sGeo, this.starMat);
+      this.scene.add(this.starField);
+    }
+
+    _setupThemeObserver() {
+      const syncFromDom = () => {
+        this.themeTarget = document.documentElement.dataset.theme === 'dark' ? 1 : 0;
+      };
+      syncFromDom();
+      this._applyThemeAtmosphere(this.themeBlend, 0);
+      this.themeObserver = new MutationObserver(syncFromDom);
+      this.themeObserver.observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ['data-theme', 'class'],
+      });
+    }
+
+    _applyThemeAtmosphere(b, timeSec) {
+      const THREE = this.THREE;
+      if (!THREE || !this.scene) return;
+
+      // Sky & Fog colors smoothly interpolated (0 = Sunlit Day <-> 1 = Living Night City)
+      const dayTop = new THREE.Color('#3b82d6');
+      const dayHoriz = new THREE.Color('#b6daf9');
+      const dayLow = new THREE.Color('#fbe6c9');
+      const nightTop = new THREE.Color('#050816');
+      const nightHoriz = new THREE.Color('#0e162b');
+      const nightLow = new THREE.Color('#131b32');
+
+      if (this.skyUniforms) {
+        this.skyUniforms.uTop.value.copy(dayTop).lerp(nightTop, b);
+        this.skyUniforms.uHoriz.value.copy(dayHoriz).lerp(nightHoriz, b);
+        this.skyUniforms.uLow.value.copy(dayLow).lerp(nightLow, b);
+      }
+      const dayBg = new THREE.Color('#95c6f2');
+      const nightBg = new THREE.Color('#070c1a');
+      if (this.scene.background && this.scene.background.isColor) {
+        this.scene.background.copy(dayBg).lerp(nightBg, b);
+      }
+      if (this.scene.fog) {
+        const dayFog = new THREE.Color('#b2d6f5');
+        const nightFog = new THREE.Color('#0b1326');
+        this.scene.fog.color.copy(dayFog).lerp(nightFog, b);
+      }
+
+      if ('environmentIntensity' in this.scene) {
+        this.scene.environmentIntensity = 0.72 - b * 0.34;
+      }
+
+      if (this.starMat) {
+        this.starMat.opacity = Math.max(0, (b - 0.35) / 0.65) * 0.85;
+      }
+
+      // Daylight sunlight -> Soft night moonlight through side window
+      if (this.sunLight) {
+        const daySunCol = new THREE.Color('#fff1d4');
+        const nightMoonCol = new THREE.Color('#7393df');
+        this.sunLight.color.copy(daySunCol).lerp(nightMoonCol, b);
+        this.sunLight.intensity = 3.05 - b * 2.62; // 3.05 daylight -> 0.43 moonlight
+      }
+
+      if (this.hemiLight) {
+        const daySky = new THREE.Color('#dcebff');
+        const nightSky = new THREE.Color('#5a72a8');
+        const dayGnd = new THREE.Color('#7c6d5c');
+        const nightGnd = new THREE.Color('#0c1222');
+        this.hemiLight.color.copy(daySky).lerp(nightSky, b);
+        this.hemiLight.groundColor.copy(dayGnd).lerp(nightGnd, b);
+        this.hemiLight.intensity = 1.25 - b * 0.88; // 1.25 day fill -> 0.37 night
+      }
+
+      if (this.ceilingLight) {
+        this.ceilingLight.intensity = 2.6 - b * 1.15; // airier natural day, cozy moody night
+      }
+
+      if (this.cityBounce) {
+        this.cityBounce.intensity = b * 0.95;
+      }
+
+      // City skyscraper windows: dark reflective glass in daylight -> illuminated warm/cool lights at night
+      const nightGlowOn = Math.max(0, (b - 0.15) / 0.85);
+      this.cityWindowMats.forEach((mat, i) => {
+        if (nightGlowOn > 0.01) {
+          // Subtle living city shimmer + occasional room light variance per batch
+          const pulse = Math.sin(timeSec * (0.38 + i * 0.17) + i * 2.1) * 0.16;
+          const stepToggle = Math.sin(timeSec * 0.55 + i * 3.7) > 0.72 ? 0.14 : 0.0;
+          mat.emissiveIntensity = nightGlowOn * (2.05 + i * 0.22 + pulse + stepToggle);
+          mat.envMapIntensity = 0.25 + (1 - nightGlowOn) * 1.0;
+        } else {
+          mat.emissiveIntensity = 0.02;
+          mat.envMapIntensity = 1.25;
+        }
+      });
+
+      this.beaconMats.forEach((mat, i) => {
+        const blink = 0.45 + 0.55 * Math.sin(timeSec * 2.4 + i * 1.2);
+        mat.emissiveIntensity = nightGlowOn * (1.2 + 2.8 * blink);
+      });
+    }
+
     _mountStudioRoom(roomGltf) {
       const THREE = this.THREE;
       const root = roomGltf.scene;
       this.roomRoot = root;
       this.scene.add(root);
 
+      const seenCityMats = new Set();
+      const seenBeaconMats = new Set();
+      const seenGlassMats = new Set();
+
       root.traverse(obj => {
         if (obj.isMesh) {
           obj.castShadow = true;
           obj.receiveShadow = true;
-          // Slightly dial shadow bias cleanly on glass/walls
-          if (obj.name.includes('Glass') || obj.name.includes('TV_Screen')) {
+          if (
+            obj.name.startsWith('City_Tower') ||
+            obj.name.startsWith('City_Ground') ||
+            obj.name.includes('Glass') ||
+            obj.name.includes('TV_Screen')
+          ) {
             obj.castShadow = false;
           }
+
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach(m => {
+            if (!m) return;
+            if (m.name && m.name.startsWith('City_Building_Windows') && !seenCityMats.has(m)) {
+              seenCityMats.add(m);
+              if (m.emissive) m.emissive.set('#ffffff');
+              m.emissiveIntensity = this.themeBlend > 0.5 ? 2.15 : 0.02;
+              this.cityWindowMats.push(m);
+            } else if (m.name === 'Mat_City_Aviation_Beacon' && !seenBeaconMats.has(m)) {
+              seenBeaconMats.add(m);
+              this.beaconMats.push(m);
+            } else if ((m.name === 'Mat_Window_Glass' || obj.name === 'Studio_Window_Glass') && !seenGlassMats.has(m)) {
+              seenGlassMats.add(m);
+              m.transparent = true;
+              m.opacity = 0.16;
+              m.roughness = 0.05;
+              m.metalness = 0.18;
+              m.depthWrite = false;
+              m.needsUpdate = true;
+              this.windowGlassMats.push(m);
+            }
+          });
         }
       });
 
@@ -733,6 +954,11 @@
       registerTarget(this.lampSwitch, 'lamp', 'Toggle Desk Lamp Switch');
       registerTarget(this.lampBase, 'lamp', 'Toggle Desk Lamp');
       registerTarget(this.lampBulb, 'lamp', 'Toggle Desk Lamp');
+      root.traverse(obj => {
+        if (obj.isMesh && (obj.name.startsWith('Desk_Lamp') || obj.name.startsWith('Lamp_')) && !obj.userData.interact) {
+          registerTarget(obj, 'lamp', 'Toggle Desk Lamp Switch');
+        }
+      });
       registerTarget(this.tvPowerBtn, 'tv_power', 'TV Power Button');
       registerTarget(this.tvRemote, 'tv_power', 'Aim TV Remote (Power)');
       registerTarget(this.cdDeck, 'cd_eject', 'Eject / Close CD Tray');
@@ -757,35 +983,7 @@
 
       this._applyLampState(true);
       this._applyTVLed(false);
-
-      // Map outer walls + ceiling for clean dollhouse cutaway when zooming far outside room bounds
-      this.wallCutaways = {
-        back: [],
-        left: [],
-        right: [],
-        front: [],
-        ceiling: [],
-      };
-      const addCut = (key, names) => {
-        names.forEach(n => {
-          const obj = root.getObjectByName(n);
-          if (obj) this.wallCutaways[key].push(obj);
-        });
-      };
-      const backNames = ['Wall_Back', 'Baseboard_Back', 'Poster_Byteforce_Group', 'Poster_OSS_Group'];
-      for (let i = 0; i < 14; i++) backNames.push(`Wall_Slat_${String(i).padStart(2, '0')}`);
-      addCut('back', backNames);
-      addCut('left', ['Wall_Left', 'Baseboard_Left', 'Poster_Philosophy_Group']);
-      addCut('right', [
-        'Wall_Right', 'Baseboard_Right', 'Wall_Shelf', 'Wall_Shelf_Bracket1', 'Wall_Shelf_Bracket2',
-        'Shelf_Book_01', 'Shelf_Book_02', 'Shelf_Book_03', 'Shelf_Plant_Pot',
-        'Shelf_Leaf_0', 'Shelf_Leaf_1', 'Shelf_Leaf_2', 'Shelf_Leaf_3', 'Shelf_Leaf_4', 'Shelf_Leaf_5',
-      ]);
-      addCut('front', [
-        'Wall_Front_Left', 'Wall_Front_Right', 'Wall_Front_Header', 'Baseboard_Front_L', 'Baseboard_Front_R',
-        'DoorFrame_Left', 'DoorFrame_Right', 'DoorFrame_Top', 'Studio_Plaque_Frame', 'Studio_Plaque_Face', 'Door_Pivot',
-      ]);
-      addCut('ceiling', ['Room_Ceiling', 'Ceiling_Light_Housing', 'Ceiling_Light_Diffuser']);
+      this._applyThemeAtmosphere(this.themeBlend, 0);
     }
 
     _mountCharacter(charGltf) {
@@ -1528,33 +1726,30 @@
 
     _clampCameraInsideStudio() {
       if (!this.camera || !this.controls) return;
-      if (this.wallCutaways) {
-        const isFree = this.state === 'interactive_360';
-        const px = this.camera.position.x;
-        const py = this.camera.position.y;
-        const pz = this.camera.position.z;
-        const setVis = (groupKey, visible) => {
-          const list = this.wallCutaways[groupKey];
-          if (!list) return;
-          list.forEach(o => { o.visible = visible; });
-        };
-        setVis('left', !isFree || px >= -2.14);
-        setVis('right', !isFree || px <= 2.14);
-        setVis('back', !isFree || pz >= -2.14);
-        setVis('front', !isFree || pz <= 2.38);
-        setVis('ceiling', !isFree || py <= 2.66);
-      }
       if (this.state !== 'interactive_360') return;
-      // Keep target within studio grounds and camera above floor while allowing unlimited zoom in/out
-      this.controls.target.x = Math.max(-2.15, Math.min(2.15, this.controls.target.x));
-      this.controls.target.y = Math.max(0.15, Math.min(2.15, this.controls.target.y));
-      this.controls.target.z = Math.max(-2.15, Math.min(2.15, this.controls.target.z));
-      this.camera.position.y = Math.max(0.16, this.camera.position.y);
+      // Keep camera & target strictly inside studio room walls (floor y=0.22..2.58, x/z=[-2.06..2.06])
+      this.controls.target.x = Math.max(-1.65, Math.min(1.65, this.controls.target.x));
+      this.controls.target.y = Math.max(0.22, Math.min(2.05, this.controls.target.y));
+      this.controls.target.z = Math.max(-1.92, Math.min(1.45, this.controls.target.z));
+      this.camera.position.x = Math.max(-2.06, Math.min(2.06, this.camera.position.x));
+      this.camera.position.y = Math.max(0.22, Math.min(2.58, this.camera.position.y));
+      this.camera.position.z = Math.max(-2.06, Math.min(2.06, this.camera.position.z));
     }
 
     _render(now) {
       const dt = Math.min(0.05, Math.max(0.001, (now - (this._lastTime || now)) / 1000));
       this._lastTime = now;
+
+      // Smooth 1.0s Light/Dark Theme Sync for Window Sunlight, Night Sky & Glowing City Windows
+      if (typeof this.themeTarget === 'number') {
+        const diff = this.themeTarget - this.themeBlend;
+        if (Math.abs(diff) > 0.001) {
+          this.themeBlend += diff * Math.min(1, dt * 3.8);
+        } else {
+          this.themeBlend = this.themeTarget;
+        }
+        this._applyThemeAtmosphere(this.themeBlend, now * 0.001);
+      }
 
       if (this.mixer) {
         this.mixer.update(dt);
@@ -1635,6 +1830,7 @@
       this.introAbort = true;
       if (this.rafId) cancelAnimationFrame(this.rafId);
       if (this.io) this.io.disconnect();
+      if (this.themeObserver) this.themeObserver.disconnect();
       window.removeEventListener('resize', this._onResize);
       if (this.canvas) {
         this.canvas.removeEventListener('pointerdown', this._onPointerDown);

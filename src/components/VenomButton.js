@@ -313,7 +313,11 @@
 
       let totalMotion = 0;
 
-      ctx.fillStyle = '#06070c';
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      const symbioteFill = isDark ? '#f8fafc' : '#06070c';
+      const dropSheen = isDark ? 'rgba(99, 102, 241, 0.55)' : 'rgba(255, 255, 255, 0.5)';
+
+      ctx.fillStyle = symbioteFill;
       if (this.latchAmount > 0.05) {
         this._drawRoundedPillMask(ctx);
       }
@@ -389,12 +393,12 @@
         const orbR = Math.max(4, 12.5 - closest.distOutside * 0.055);
         ctx.beginPath();
         ctx.arc(this.pointer.x, this.pointer.y, orbR, 0, Math.PI * 2);
-        ctx.fillStyle = '#06070c';
+        ctx.fillStyle = symbioteFill;
         ctx.fill();
 
         ctx.beginPath();
         ctx.arc(this.pointer.x - orbR * 0.28, this.pointer.y - orbR * 0.28, Math.max(1.2, orbR * 0.26), 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
+        ctx.fillStyle = dropSheen;
         ctx.fill();
       }
 
@@ -420,11 +424,11 @@
         if (d.active > 0.06) {
           ctx.beginPath();
           ctx.arc(d.x, d.y, d.r * d.active, 0, Math.PI * 2);
-          ctx.fillStyle = '#06070c';
+          ctx.fillStyle = symbioteFill;
           ctx.fill();
           ctx.beginPath();
           ctx.arc(d.x - d.r * 0.25, d.y - d.r * 0.25, Math.max(0.6, d.r * 0.28 * d.active), 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+          ctx.fillStyle = dropSheen;
           ctx.fill();
           totalMotion += 1;
         }

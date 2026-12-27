@@ -60,7 +60,7 @@
               <div class="idcard-meta-grid">
                 <div><span>Education</span><strong>B.Tech CSE (AI &amp; ML) · '30</strong></div>
                 <div><span>Institute</span><strong>Bosscoder (SVYASA)</strong></div>
-                <div><span>Hackathons</span><strong>Protothon #1 · IIIT Kottayam</strong></div>
+                <div><span>Hackathons</span><strong>Protothon #1 (Bosscoder)</strong></div>
                 <div><span>Location</span><strong>Bangalore, India</strong></div>
               </div>
 
@@ -85,15 +85,15 @@
                 <div><span>Core Craft</span><strong>HTML5 · CSS3 · JS · UI/UX · Git</strong></div>
                 <div><span>Workflow Stack</span><strong>React · Next.js · Tailwind · Three.js</strong></div>
                 <div><span>Flagship OSS</span><strong>checkstyle (#23537) · mitmproxy (#8694)</strong></div>
-                <div><span>Recognitions</span><strong>WoCS Level-2 × 4 · Claude Code 101</strong></div>
+                <div><span>Recognitions</span><strong>Protothon #1 (Bosscoder) · Techashy (IIIT-K) · WoCS L2×4</strong></div>
                 <div><span>Languages</span><strong>English · Hindi · Russian · Japanese</strong></div>
               </div>
 
               <div class="idcard-back-actions">
                 <button class="btn primary small" id="idCopyEmailBtn" type="button">Copy Email</button>
                 <a class="btn ghost small" href="${this.config.resumeHref}" target="_blank" rel="noopener">Resume PDF ↗</a>
-                <a class="btn ghost small" href="https://github.com/Anurag-tiwaricodes" target="_blank" rel="noopener">GitHub ↗</a>
-                <a class="btn ghost small" href="https://www.linkedin.com/in/anurag-tiwari-2b1913427/" target="_blank" rel="noopener">LinkedIn ↗</a>
+                <a class="btn ghost small" href="https://github.com/Anurag-tiwaricodes" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.9 10.9c.6.1.8-.2.8-.5v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.6.8.5A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg> GitHub</a>
+                <a class="btn ghost small" href="https://www.linkedin.com/in/anurag-tiwari-2b1913427/" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 20.4h-3.5v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.2 2.4 4.2 5.4v6.3zM5.4 7.4a2 2 0 1 1 0-4.1 2 2 0 0 1 0 4.1zM7.2 20.4H3.7V9h3.5v11.4z"/></svg> LinkedIn</a>
               </div>
             </div>
           </div>

@@ -152,6 +152,13 @@
   color: #ffffff;
 }
 
+html[data-theme="dark"] .venom-btn {
+  border: 1px solid rgba(248, 250, 252, 0.28);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 14px 30px rgba(0, 0, 0, 0.65);
+}
+
 /* ---------- 3. Liquid Distortion (Scroll-Triggered Melt Transition) ---------- */
 .ld-section {
   padding: 0 !important;
@@ -750,6 +757,10 @@
   filter: drop-shadow(0 6px 14px rgba(15, 23, 42, 0.55));
 }
 
+html[data-theme="dark"] .hero-char.is-venom-hot {
+  filter: drop-shadow(0 0 14px rgba(248, 250, 252, 0.55));
+}
+
 /* ---------- 8. Interactive 3D Developer Room & Project Dice ---------- */
 .room-shell {
   margin-top: 28px;
@@ -1343,5 +1354,234 @@
 
   .idcard-meta-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- 13. Intro-Only Cinematic Opening Sequence ---------- */
+.cintro-root {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: #070b14;
+  overflow: hidden;
+  transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cintro-root.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cintro-root.is-exiting-fast {
+  opacity: 0;
+  transition-duration: 0.26s;
+  pointer-events: none;
+}
+
+.cintro-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cintro-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at center, transparent 48%, rgba(4, 7, 16, 0.52) 100%);
+}
+
+.cintro-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle at center, #fff7e6 0%, #ffc96b 48%, rgba(255, 190, 90, 0) 92%);
+  z-index: 3;
+}
+
+.cintro-stage {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  pointer-events: none;
+}
+
+.cintro-beat {
+  grid-area: 1 / 1;
+  position: relative;
+  max-width: 820px;
+  width: min(820px, 100%);
+  text-align: center;
+  color: #ffffff;
+  opacity: 0;
+  transform: translateY(18px) scale(0.96);
+  transition: opacity 0.5s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cintro-beat.is-active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.cintro-kicker {
+  display: inline-block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.74rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: rgba(9, 14, 30, 0.64);
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(8px);
+  margin-bottom: 14px;
+}
+
+.cintro-title-hero {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(3.4rem, 11vw, 7.6rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 0.94;
+  color: #ffffff;
+  text-shadow: 0 6px 24px rgba(10, 18, 42, 0.58), 0 18px 54px rgba(15, 23, 42, 0.48);
+}
+
+.cintro-title-mid {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(2.4rem, 7vw, 4.8rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-shadow: 0 12px 36px rgba(0, 0, 0, 0.55);
+}
+
+.cintro-arc-svg {
+  width: min(560px, 92%);
+  height: auto;
+  margin: 4px auto -20px;
+  display: block;
+  opacity: 0.85;
+}
+
+.cintro-milestones {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.cintro-node {
+  background: rgba(10, 15, 30, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(12px);
+  border-radius: 16px;
+  padding: 14px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cintro-node em {
+  font-family: 'JetBrains Mono', monospace;
+  font-style: normal;
+  font-size: 0.72rem;
+  color: #38bdf8;
+}
+
+.cintro-node strong {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 0.98rem;
+  color: #ffffff;
+}
+
+.cintro-node span {
+  font-size: 0.75rem;
+  color: rgba(226, 232, 240, 0.85);
+}
+
+.cintro-title-city {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(2.3rem, 6.8vw, 4.7rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.75);
+}
+
+.cintro-title-enter {
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: clamp(2.8rem, 8.5vw, 5.6rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #fff7df;
+  text-shadow: 0 0 42px rgba(255, 192, 92, 0.75);
+}
+
+.cintro-hud {
+  position: absolute;
+  bottom: 26px;
+  left: 24px;
+  right: 24px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  max-width: 1120px;
+  margin: 0 auto;
+}
+
+.cintro-progress {
+  flex: 1;
+  max-width: 240px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+
+.cintro-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #38bdf8, #a855f7, #ffb84d);
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.cintro-skip {
+  pointer-events: auto;
+  cursor: pointer;
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(9, 13, 24, 0.74);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  backdrop-filter: blur(10px);
+  color: #ffffff;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.76rem;
+  font-weight: 600;
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+
+.cintro-skip:hover {
+  transform: translateY(-1px);
+  background: #ffffff;
+  color: #090d16;
+}
+
+@media (max-width: 680px) {
+  .cintro-milestones {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+  .cintro-arc-svg {
+    display: none;
   }
 }

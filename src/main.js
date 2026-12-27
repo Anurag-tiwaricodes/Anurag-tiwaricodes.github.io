@@ -32,6 +32,25 @@
     navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
   }
 
+  // Keep clean root URL without persistent #section hashes on internal scrolling
+  document.addEventListener('click', e => {
+    const link = e.target.closest('a[href^="#"]');
+    if (!link) return;
+    const rawHref = link.getAttribute('href');
+    if (!rawHref || rawHref.length < 2) return;
+    const targetEl = document.querySelector(rawHref);
+    if (!targetEl) return;
+    e.preventDefault();
+    if (navLinks) navLinks.classList.remove('open');
+    targetEl.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+    if (window.location.hash) {
+      history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+  });
+  if (window.location.hash) {
+    history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+
   const progress = document.getElementById('progress');
   const toTop = document.getElementById('toTop');
   window.addEventListener(
@@ -182,7 +201,7 @@
       color: '#38bdf8',
       shortTag: 'LOGLENS',
       badge: '1st Place — Protothon',
-      image: 'assets/cards/loglens.svg',
+      image: 'assets/snapshots/loglens.jpg',
       title: 'LogLens',
       short: 'Turns 10,000+ raw log lines into ranked, explained incidents with interactive Vega-Lite timelines.',
       summary:
@@ -207,7 +226,7 @@
       color: '#10b981',
       shortTag: 'ONCALL',
       badge: 'AI Agent · Live',
-      image: 'assets/cards/oncall-memory.svg',
+      image: 'assets/snapshots/oncall-memory.jpg',
       title: 'OnCall Memory',
       short: 'React 19 + Tailwind CSS incident-response frontend surfacing proven fixes from past outages.',
       summary:
@@ -232,7 +251,7 @@
       color: '#f59e0b',
       shortTag: 'AXIOM',
       badge: 'AI × 3D Physics',
-      image: 'assets/cards/axiom-engine.svg',
+      image: 'assets/snapshots/axiom-engine.jpg',
       title: 'Axiom Engine',
       short: 'Verifies handwritten physics derivations step by step with Socratic hints & 2-way Three.js 3D scenes.',
       summary:
@@ -257,7 +276,7 @@
       color: '#818cf8',
       shortTag: 'OSS PRs',
       badge: 'Flagship OSS',
-      image: 'assets/cards/oss-flagship.svg',
+      image: 'assets/snapshots/mitmproxy-pr.jpg',
       title: 'checkstyle & mitmproxy',
       short: 'Merged upstream fixes (#23537 & #8694) in Java static analysis and HTTPS debugging proxy tools.',
       summary:
@@ -282,7 +301,7 @@
       color: '#ec4899',
       shortTag: 'SECURITY',
       badge: 'WoCS Level-2 × 4',
-      image: 'assets/cards/oss-security.svg',
+      image: 'assets/snapshots/checkstyle-pr.jpg',
       title: 'Security & Reliability PRs',
       short: 'OAuth verified-email hardening, CSV-injection guards, UTC export alignment & webhook idempotency.',
       summary:
@@ -442,6 +461,11 @@
   });
 
   /* ---------- MOUNT INTERACTIVE EFFECTS ---------- */
+  // Intro-only initial-load cinematic sequence (Clouds ANURAG -> WHY ME? -> City -> COME IN.)
+  if (FX.CinematicIntro) {
+    new FX.CinematicIntro(document.getElementById('cinematicIntroMount'));
+  }
+
   let portraitFx = null;
   if (FX.ParticlePortrait) {
     portraitFx = new FX.ParticlePortrait('#particlePortraitMount', {
@@ -566,16 +590,16 @@
     new FX.ImageAccordion('#imageAccordionMount', {
       cards: [
         {
-          image: 'assets/cards/loglens.svg',
+          image: 'assets/snapshots/loglens.jpg',
           tag: '1st Place · Protothon',
           kicker: 'Team Lead & UI/UX',
           title: 'LogLens',
-          subtitle: 'Interactive Vega-Lite incident explorer converting 10,000+ raw log lines into clear ranked triggers.',
+          subtitle: 'Live deployed Vega-Lite incident explorer converting 10,000+ raw log lines into clear ranked triggers.',
           stack: 'HTML5 · CSS3 · JS · Vega-Lite',
           href: 'https://loglens-byteforce.vercel.app',
         },
         {
-          image: 'assets/cards/oncall-memory.svg',
+          image: 'assets/snapshots/oncall-memory.jpg',
           tag: 'Live · Vercel',
           kicker: 'React 19 Frontend',
           title: 'OnCall Memory',
@@ -584,7 +608,7 @@
           href: 'https://oncall-memory.vercel.app',
         },
         {
-          image: 'assets/cards/axiom-engine.svg',
+          image: 'assets/snapshots/axiom-engine.jpg',
           tag: '3D Physics × AI',
           kicker: 'Co-built w/ Priya Kumari',
           title: 'Axiom Engine',
@@ -593,24 +617,156 @@
           href: 'https://github.com/Anurag-tiwaricodes/axiom-engine',
         },
         {
-          image: 'assets/cards/oss-flagship.svg',
-          tag: '15+ PRs Merged',
-          kicker: 'Flagship Open Source',
-          title: 'checkstyle & mitmproxy',
-          subtitle: 'Upstream bug fixes merged into Java static analysis (#23537) and interactive HTTPS debugging (#8694).',
-          stack: 'Git · GitHub · Code Review',
-          href: 'https://github.com/Anurag-tiwaricodes',
+          image: 'assets/snapshots/mitmproxy-pr.jpg',
+          tag: 'PR #8694 · Merged',
+          kicker: 'mitmproxy/mitmproxy',
+          title: 'mitmproxy Open Source',
+          subtitle: 'Fixed relative flow-dump URLs in mitmweb FileMenu when served under a subpath, complete with unit tests.',
+          stack: 'Git · TypeScript · Unit Tests',
+          href: 'https://github.com/mitmproxy/mitmproxy/pull/8694',
         },
         {
-          image: 'assets/cards/team-astra.svg',
-          tag: 'IIIT Kottayam · 2026',
-          kicker: 'Team Leader · Team ASTRA',
-          title: 'Techashy 2.0 & WoCS',
-          subtitle: 'Led Team ASTRA on ASTRA-I video analytics alongside 4 Level-2 recognitions in Winter of Code Science.',
-          stack: 'Leadership · UI/UX · OSS',
-          href: 'https://github.com/Anurag-tiwaricodes/astra-i',
+          image: 'assets/snapshots/checkstyle-pr.jpg',
+          tag: 'PR #23537 · Merged',
+          kicker: 'checkstyle/checkstyle',
+          title: 'checkstyle Open Source',
+          subtitle: 'Converted multiline XPath regression queries to Java text blocks (#21417), verified with spotless & tests.',
+          stack: 'Git · Java · Regression Suite',
+          href: 'https://github.com/checkstyle/checkstyle/pull/23537',
         },
       ],
+    });
+  }
+
+  /* ---------- INTERACTIVE SKILLS BREAKDOWN MODAL ---------- */
+  const skillCatalog = {
+    html5: { title: 'HTML5', level: 'Core Strength', summary: 'Semantic, accessible markup, ARIA landmarks, native <dialog> modals, and SEO-clean structure.', usedIn: ['This Portfolio (anurag.dev)', 'LogLens Protothon UI', 'Web_dev Experiments'] },
+    css3: { title: 'CSS3', level: 'Core Strength', summary: 'Responsive Flexbox/Grid layouts, custom properties, light/dark theming, smooth transitions, and overflow control.', usedIn: ['LogLens UI/UX Upgrade PR (light mode, footer, custom logo)', 'This Portfolio (design system & animations)'] },
+    javascript: { title: 'JavaScript (ES6+)', level: 'Core Strength', summary: 'Interactive DOM logic, async API fetches, modular component scripts, WebGL orchestration, and client filtering.', usedIn: ['LogLens frontend & chart controls', 'This Portfolio (interactive widgets & filter)', 'gitcompare & Smart-Link-Intelligence OSS PRs'] },
+    responsive: { title: 'Responsive Design', level: 'Core Strength', summary: 'Fluid clamp typography, mobile breakpoints, adaptive grids, and touch-friendly canvases across phones and desktops.', usedIn: ['This Portfolio', 'LogLens Protothon'] },
+    uiux: { title: 'UI/UX Design', level: 'Core Strength', summary: 'Information hierarchy, hackathon branding, visual clarity, and intuitive user flows.', usedIn: ['LogLens (Won 1st Place at Bosscoder Protothon)', 'OnCall Memory dashboard flow'] },
+    dom: { title: 'DOM Manipulation', level: 'Core Strength', summary: 'Efficient event delegation, accessible dialogs, dynamic filtering, and smooth zero-hash navigation.', usedIn: ['This Portfolio', 'mitmweb FileMenu & Smart-Link-Intelligence PRs'] },
+    react: { title: 'React (v18/v19)', level: 'Project Experience', summary: 'Built modular multi-view UI screens and state-driven dashboard layouts in team projects (supported by AI coding workflows).', usedIn: ['OnCall Memory (7 modular React views on Vercel)'] },
+    nextjs: { title: 'Next.js 14', level: 'Project Experience', summary: 'Worked inside App Router UI structure for an interactive STEM derivation & simulation interface.', usedIn: ['Axiom Engine (co-built with Priya Kumari)'] },
+    tailwind: { title: 'Tailwind CSS', level: 'Project Experience', summary: 'Rapid utility styling across cards, responsive drawers, and dark/light UI surfaces.', usedIn: ['OnCall Memory', 'Axiom Engine'] },
+    vite: { title: 'Vite', level: 'Project Experience', summary: 'Fast local dev server & production bundling for React SPA deployment on Vercel.', usedIn: ['OnCall Memory'] },
+    vegalite: { title: 'Vega-Lite', level: 'Project Experience', summary: 'Interactive timeline/spike visualizations turning 10,000+ raw log entries into visual incident clusters.', usedIn: ['LogLens (Protothon Winner)'] },
+    threejs: { title: 'Three.js', level: 'Project Experience', summary: 'Integrated real Blender GLB scenes, OrbitControls, VideoTexture TV playback, WebGL particle portraits & intro flythrough.', usedIn: ['This Portfolio 3D Studio & Intro', 'Axiom Engine 2-way 3D simulations'] },
+    katex: { title: 'KaTeX', level: 'Project Experience', summary: 'Crisp mathematical typesetting alongside step-by-step physics equation checking.', usedIn: ['Axiom Engine'] },
+    prompteng: { title: 'Prompt Engineering', level: 'Certified · Applied', summary: 'Designing crisp constraints, context grounding, and deterministic multi-step prompts for code & product features.', usedIn: ['Anthropic Claude Code 101', 'OnCall Memory & Axiom Engine AI prompts'] },
+    claudecode: { title: 'Claude Code 101', level: 'Anthropic Certified', summary: 'Structured agentic coding prompts, context management, and verification habits.', usedIn: ['Anthropic Claude Code 101 Certificate'] },
+    aiflow: { title: 'AI Coding Workflows', level: 'Daily Practice', summary: 'Using AI coding assistants to move fast across unfamiliar stacks while reading diffs carefully and verifying manually.', usedIn: ['OnCall Memory', 'Portfolio Interactive WebGL Upgrades', 'Rapid Hackathon Builds'] },
+    gemini: { title: 'Gemini API', level: 'Project Experience', summary: 'Step-by-step derivation hint generation connecting natural explanations to UI state.', usedIn: ['Axiom Engine'] },
+    groq: { title: 'Groq API', level: 'Project Experience', summary: 'Low-latency LLM inference powering live incident triage suggestions.', usedIn: ['OnCall Memory'] },
+    git: { title: 'Git', level: 'Core Daily Tool', summary: 'Clean feature branching, rebasing against upstream main, resolving merge conflicts, and atomic commits.', usedIn: ['15+ merged PRs across 11 repositories'] },
+    github: { title: 'GitHub (15+ PRs)', level: 'Core Strength', summary: 'Issue triage, writing reproducible bug descriptions, CI verification, and responding to upstream maintainer reviews.', usedIn: ['checkstyle (#23537)', 'mitmproxy (#8694)', 'LeadOrbit', 'DineOS', 'gitcompare', 'Smart-Link-Intelligence'] },
+    reviews: { title: 'PR Code Reviews', level: 'Core Practice', summary: 'Addressing maintainer feedback across multiple revision cycles on WoCS Level-2 & flagship open-source repos.', usedIn: ['4x WoCS Level-2 badges', 'checkstyle & mitmproxy upstream merges'] },
+    vercel: { title: 'Vercel', level: 'Shipped Live', summary: 'Deploying live interactive web apps and portfolios with clean domain routing and fast static/bundle delivery.', usedIn: ['anurag-tiwari.vercel.app', 'oncall-memory.vercel.app', 'loglens-byteforce.vercel.app'] },
+    vscode: { title: 'VS Code', level: 'Primary IDE', summary: 'Daily editor for frontend development, Git diff inspection, and local browser debugging.', usedIn: ['All Projects & OSS Contributions'] },
+    restapi: { title: 'REST API Integration', level: 'Project Experience', summary: 'Connecting frontend screens to FastAPI, Express, and AI endpoints with clean loading/error states.', usedIn: ['LogLens (FastAPI backend)', 'OnCall Memory (Express + Groq)', 'LeadOrbit & DineOS PRs'] },
+    byteforce: { title: 'Team Lead (Byteforce)', level: '1st Place Winner', summary: 'Led Team Byteforce at Bosscoder Protothon, coordinating architecture, scope, UI/UX execution, and final pitch.', usedIn: ['LogLens — Protothon Winner (Bosscoder)'] },
+    astra: { title: 'Team Lead (ASTRA)', level: 'IIIT Kottayam Hackathon', summary: 'Led Team Astra at Techashy 2.0 Hackathon organised by IIIT Kottayam building ASTRA-I video analytics.', usedIn: ['ASTRA-I (Techashy 2.0, IIIT Kottayam)'] },
+    wireframing: { title: 'UI/UX Wireframing', level: 'Core Practice', summary: 'Mapping clean screen flows and card hierarchy before coding UI components.', usedIn: ['LogLens Dashboard', 'OnCall Memory Views'] },
+    pitching: { title: 'Hackathon Pitching', level: 'Tested Under Pressure', summary: 'Presenting live product demos and problem-solution framing cleanly to judges.', usedIn: ['Protothon (1st Place)', 'Techashy 2.0 (IIIT Kottayam)', 'Praxis (IIT Patna)', 'DevForge (Yugaantar 2026)'] },
+    english: { title: 'English', level: 'Fluent', summary: 'Technical writing, upstream maintainer PR communication, documentation, and presentations.', usedIn: ['Open-Source PRs', 'Hackathon Pitches', 'Praxis PM Case'] },
+    hindi: { title: 'Hindi', level: 'Native / Fluent', summary: 'Everyday team coordination and collaboration across campus cohorts and hackathons.', usedIn: ['Team Byteforce', 'Team Astra', 'Team Hunter'] },
+    russian: { title: 'Russian (learning)', level: 'In Progress', summary: 'Studying vocabulary and script out of curiosity and love for global engineering communities.', usedIn: ['Personal Language Goal'] },
+    japanese: { title: 'Japanese (learning)', level: 'In Progress', summary: 'Learning foundational phrases and script alongside computer science studies.', usedIn: ['Personal Language Goal'] },
+  };
+
+  const skillDialog = document.getElementById('skillDialog');
+  const skillDialogTitle = document.getElementById('skillDialogTitle');
+  const skillDialogBody = document.getElementById('skillDialogBody');
+  const closeSkillDialog = document.getElementById('closeSkillDialog');
+
+  if (skillDialog && skillDialogTitle && skillDialogBody) {
+    document.querySelectorAll('.skill-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const info = skillCatalog[btn.dataset.skill];
+        if (!info) return;
+        skillDialogTitle.textContent = info.title;
+        skillDialogBody.innerHTML = `
+          <span class="ptag ptag-accent">${info.level}</span>
+          <p style="margin-top:12px">${info.summary}</p>
+          <h3>Where I Used This</h3>
+          <ul>${info.usedIn.map(item => `<li>${item}</li>`).join('')}</ul>
+        `;
+        skillDialog.showModal();
+      });
+    });
+    if (closeSkillDialog) closeSkillDialog.addEventListener('click', () => skillDialog.close());
+    skillDialog.addEventListener('click', e => {
+      if (e.target === skillDialog) skillDialog.close();
+    });
+  }
+
+  /* ---------- REAL CERTIFICATE VIEWER MODAL ---------- */
+  const certCatalog = {
+    protothon: {
+      title: 'Winner — Protothon Hackathon (2026)',
+      issuer: 'Bosscoder School of Technology · Team ByteForce',
+      caption: 'Awarded 1st Place for leading Team ByteForce and designing the end-to-end UI/UX for LogLens.',
+      img: 'assets/certificates/protothon-winner.jpg',
+    },
+    techashy: {
+      title: 'Techashy 2.0 Hackathon (2026)',
+      issuer: 'Indian Institute of Information Technology (IIIT) Kottayam · Team Astra',
+      caption: 'Certificate of Participation from Bosscoder School of Technology as Team Astra.',
+      img: 'assets/certificates/techashy-iiitk.jpg',
+    },
+    praxis: {
+      title: 'Praxis — Product Management Case Study Competition',
+      issuer: 'Indian Institute of Technology (IIT) Patna × Gradient Learning · Team Hunter',
+      caption: 'Certificate of Participation via Unstop representing Bosscoder School of Technology.',
+      img: 'assets/certificates/praxis-iitp.jpg',
+    },
+    claudecode: {
+      title: 'Claude Code 101 — Certificate of Completion',
+      issuer: 'Anthropic',
+      caption: 'Completed Claude Code 101 covering structured prompt design and reliable agentic coding workflows.',
+      img: 'assets/certificates/claude-code-101.jpg',
+    },
+    devforge: {
+      title: 'DevForge Hackathon — Yugaantar 2026',
+      issuer: 'Scaler School of Technology, Bengaluru · 26–27 Nov 2026',
+      caption: 'Verified participation certificate (yugaantar.org/certificates/m575zff1cww74ad657868kx1y18hmx7d).',
+      img: 'assets/certificates/devforge-yugaantar.jpg',
+    },
+    hackday: {
+      title: 'Hackday — TrishulX',
+      issuer: 'Unstop · Team Code Slayers',
+      caption: 'Certificate of Participation in Hackday under TrishulX representing Bosscoder School of Technology.',
+      img: 'assets/certificates/hackday-trishulx.jpg',
+    },
+  };
+
+  const certDialog = document.getElementById('certDialog');
+  const certDialogTitle = document.getElementById('certDialogTitle');
+  const certDialogBody = document.getElementById('certDialogBody');
+  const closeCertDialog = document.getElementById('closeCertDialog');
+
+  if (certDialog && certDialogTitle && certDialogBody) {
+    document.querySelectorAll('.ach[data-cert]').forEach(card => {
+      card.addEventListener('click', () => {
+        const cert = certCatalog[card.dataset.cert];
+        if (!cert) return;
+        certDialogTitle.textContent = cert.title;
+        certDialogBody.innerHTML = `
+          <span class="eyebrow">${cert.issuer}</span>
+          <p style="margin-top:8px">${cert.caption}</p>
+          <div class="cert-img-wrap">
+            <img src="${cert.img}" alt="${cert.title}" />
+          </div>
+          <div class="dialog-links">
+            <a class="btn primary small" href="${cert.img}" target="_blank" rel="noopener">Open Full Resolution ↗</a>
+          </div>
+        `;
+        certDialog.showModal();
+      });
+    });
+    if (closeCertDialog) closeCertDialog.addEventListener('click', () => certDialog.close());
+    certDialog.addEventListener('click', e => {
+      if (e.target === certDialog) certDialog.close();
     });
   }
 
@@ -693,61 +849,6 @@
     );
   } else if (glow) {
     glow.style.display = 'none';
-  }
-
-  /* ---------- KONAMI CODE EASTER EGG ---------- */
-  const seq = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-  let kIdx = 0;
-  window.addEventListener('keydown', e => {
-    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
-    kIdx = k === seq[kIdx] ? kIdx + 1 : k === seq[0] ? 1 : 0;
-    if (kIdx === seq.length) {
-      kIdx = 0;
-      party();
-      toast('Konami unlocked — thanks for exploring!');
-    }
-  });
-
-  function party() {
-    const c = document.getElementById('confetti');
-    if (!c) return;
-    const ctx = c.getContext('2d');
-    c.width = window.innerWidth;
-    c.height = window.innerHeight;
-    c.style.display = 'block';
-    const colors = ['#6366f1', '#8b5cf6', '#38bdf8', '#34d399', '#fbbf24'];
-    const particles = Array.from({ length: 140 }, () => ({
-      x: Math.random() * c.width,
-      y: -20 - Math.random() * c.height * 0.45,
-      vx: (Math.random() - 0.5) * 3.2,
-      vy: 2.2 + Math.random() * 4,
-      s: 6 + Math.random() * 6,
-      r: Math.random() * Math.PI,
-      vr: (Math.random() - 0.5) * 0.2,
-      col: colors[(Math.random() * colors.length) | 0],
-    }));
-    let t = 0;
-    (function loop() {
-      t++;
-      ctx.clearRect(0, 0, c.width, c.height);
-      particles.forEach(p => {
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.05;
-        p.r += p.vr;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.rotate(p.r);
-        ctx.fillStyle = p.col;
-        ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * 0.6);
-        ctx.restore();
-      });
-      if (t < 240) requestAnimationFrame(loop);
-      else {
-        ctx.clearRect(0, 0, c.width, c.height);
-        c.style.display = 'none';
-      }
-    })();
   }
 
   const yearEl = document.getElementById('year');

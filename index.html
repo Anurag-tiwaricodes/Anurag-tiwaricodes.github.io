@@ -30,6 +30,7 @@
   </script>
 </head>
 <body>
+  <div id="cinematicIntroMount"></div>
   <div class="ambient-bg" aria-hidden="true"></div>
   <div id="progress"></div>
   <div id="glow" aria-hidden="true"></div>
@@ -101,9 +102,6 @@
             </a>
             <a href="https://www.linkedin.com/in/anurag-tiwari-2b1913427/" target="_blank" rel="noopener" aria-label="LinkedIn">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.4 20.4h-3.5v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.2 2.4 4.2 5.4v6.3zM5.4 7.4a2 2 0 1 1 0-4.1 2 2 0 0 1 0 4.1zM7.2 20.4H3.7V9h3.5v11.4z"/></svg>
-            </a>
-            <a href="https://instagram.com/anurag.tiwari1805" target="_blank" rel="noopener" aria-label="Instagram">
-              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.2c3.2 0 3.6 0 4.9.1 3.3.1 4.8 1.7 4.9 4.9.1 1.3.1 1.6.1 4.8s0 3.6-.1 4.8c-.1 3.2-1.7 4.8-4.9 4.9-1.3.1-1.6.1-4.9.1s-3.6 0-4.8-.1c-3.3-.1-4.8-1.7-4.9-4.9-.1-1.3-.1-1.6-.1-4.8s0-3.6.1-4.8C2.4 4 4 2.4 7.2 2.3c1.2-.1 1.6-.1 4.8-.1zm0 3.7a6.1 6.1 0 1 0 0 12.2 6.1 6.1 0 0 0 0-12.2zm0 10a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.3-10.2a1.4 1.4 0 1 0 0 2.9 1.4 1.4 0 0 0 0-2.9z"/></svg>
             </a>
             <a href="mailto:anurag18.05tiwari@gmail.com" aria-label="Email">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4.2-8 5-8-5V6.4l8 5 8-5v1.8z"/></svg>
@@ -210,7 +208,7 @@
         <div class="reveal">
           <span class="eyebrow">Capabilities</span>
           <h2 class="sec">Core tools &amp; workflows.</h2>
-          <p class="sub">Frontend fundamentals first, paired with project experience across modern React/Next.js UIs and AI-assisted tooling.</p>
+          <p class="sub">Frontend fundamentals first, paired with shipped project experience — click any skill chip below to see exactly where and how I applied it.</p>
         </div>
 
         <div class="skill-grid">
@@ -220,12 +218,12 @@
               <h3>Core Frontend</h3>
             </div>
             <div class="chips">
-              <span class="chip">HTML5</span>
-              <span class="chip">CSS3</span>
-              <span class="chip">JavaScript (ES6+)</span>
-              <span class="chip">Responsive Design</span>
-              <span class="chip">UI/UX Design</span>
-              <span class="chip">DOM Manipulation</span>
+              <button type="button" class="chip skill-chip" data-skill="html5">HTML5</button>
+              <button type="button" class="chip skill-chip" data-skill="css3">CSS3</button>
+              <button type="button" class="chip skill-chip" data-skill="javascript">JavaScript (ES6+)</button>
+              <button type="button" class="chip skill-chip" data-skill="responsive">Responsive Design</button>
+              <button type="button" class="chip skill-chip" data-skill="uiux">UI/UX Design</button>
+              <button type="button" class="chip skill-chip" data-skill="dom">DOM Manipulation</button>
             </div>
           </div>
 
@@ -235,13 +233,13 @@
               <h3>Ecosystem (Project Experience)</h3>
             </div>
             <div class="chips">
-              <span class="chip">React (v18/v19)</span>
-              <span class="chip">Next.js 14</span>
-              <span class="chip">Tailwind CSS</span>
-              <span class="chip">Vite</span>
-              <span class="chip">Vega-Lite</span>
-              <span class="chip">Three.js</span>
-              <span class="chip">KaTeX</span>
+              <button type="button" class="chip skill-chip" data-skill="react">React (v18/v19)</button>
+              <button type="button" class="chip skill-chip" data-skill="nextjs">Next.js 14</button>
+              <button type="button" class="chip skill-chip" data-skill="tailwind">Tailwind CSS</button>
+              <button type="button" class="chip skill-chip" data-skill="vite">Vite</button>
+              <button type="button" class="chip skill-chip" data-skill="vegalite">Vega-Lite</button>
+              <button type="button" class="chip skill-chip" data-skill="threejs">Three.js</button>
+              <button type="button" class="chip skill-chip" data-skill="katex">KaTeX</button>
             </div>
           </div>
 
@@ -251,11 +249,11 @@
               <h3>AI-Assisted Engineering</h3>
             </div>
             <div class="chips">
-              <span class="chip">Prompt Engineering</span>
-              <span class="chip">Claude Code 101</span>
-              <span class="chip">AI Coding Workflows</span>
-              <span class="chip">Gemini API</span>
-              <span class="chip">Groq API</span>
+              <button type="button" class="chip skill-chip" data-skill="prompteng">Prompt Engineering</button>
+              <button type="button" class="chip skill-chip" data-skill="claudecode">Claude Code 101</button>
+              <button type="button" class="chip skill-chip" data-skill="aiflow">AI Coding Workflows</button>
+              <button type="button" class="chip skill-chip" data-skill="gemini">Gemini API</button>
+              <button type="button" class="chip skill-chip" data-skill="groq">Groq API</button>
             </div>
           </div>
 
@@ -265,12 +263,12 @@
               <h3>Developer Tools</h3>
             </div>
             <div class="chips">
-              <span class="chip">Git</span>
-              <span class="chip">GitHub (15+ PRs)</span>
-              <span class="chip">PR Code Reviews</span>
-              <span class="chip">Vercel</span>
-              <span class="chip">VS Code</span>
-              <span class="chip">REST API Integration</span>
+              <button type="button" class="chip skill-chip" data-skill="git">Git</button>
+              <button type="button" class="chip skill-chip" data-skill="github">GitHub (15+ PRs)</button>
+              <button type="button" class="chip skill-chip" data-skill="reviews">PR Code Reviews</button>
+              <button type="button" class="chip skill-chip" data-skill="vercel">Vercel</button>
+              <button type="button" class="chip skill-chip" data-skill="vscode">VS Code</button>
+              <button type="button" class="chip skill-chip" data-skill="restapi">REST API Integration</button>
             </div>
           </div>
 
@@ -280,10 +278,10 @@
               <h3>Leadership &amp; Collaboration</h3>
             </div>
             <div class="chips">
-              <span class="chip">Team Lead (Byteforce)</span>
-              <span class="chip">Team Lead (ASTRA)</span>
-              <span class="chip">UI/UX Wireframing</span>
-              <span class="chip">Hackathon Pitching</span>
+              <button type="button" class="chip skill-chip" data-skill="byteforce">Team Lead (Byteforce)</button>
+              <button type="button" class="chip skill-chip" data-skill="astra">Team Lead (ASTRA)</button>
+              <button type="button" class="chip skill-chip" data-skill="wireframing">UI/UX Wireframing</button>
+              <button type="button" class="chip skill-chip" data-skill="pitching">Hackathon Pitching</button>
             </div>
           </div>
 
@@ -293,10 +291,10 @@
               <h3>Human Languages</h3>
             </div>
             <div class="chips">
-              <span class="chip">English</span>
-              <span class="chip">Hindi</span>
-              <span class="chip">Russian (learning)</span>
-              <span class="chip">Japanese (learning)</span>
+              <button type="button" class="chip skill-chip" data-skill="english">English</button>
+              <button type="button" class="chip skill-chip" data-skill="hindi">Hindi</button>
+              <button type="button" class="chip skill-chip" data-skill="russian">Russian (learning)</button>
+              <button type="button" class="chip skill-chip" data-skill="japanese">Japanese (learning)</button>
             </div>
           </div>
         </div>
@@ -495,62 +493,69 @@
         <div class="reveal">
           <span class="eyebrow">Milestones</span>
           <h2 class="sec">Competitions &amp; Certifications</h2>
+          <p class="sub">Click any milestone card below to view the official verified certificate.</p>
         </div>
 
         <div class="ach-grid">
-          <div class="ach gold reveal">
+          <button type="button" class="ach gold reveal" data-cert="protothon">
             <div class="ach-top">
               <div class="ach-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M18 2H6v7a6 6 0 0 0 12 0V2z"/></svg></div>
               <span class="ach-year">2026</span>
             </div>
             <h3>Winner — Protothon Hackathon</h3>
-            <p>Led Team Byteforce to 1st place with LogLens. Owned team leadership and end-to-end UI/UX design.</p>
-          </div>
+            <p>Led Team ByteForce to 1st place with LogLens at Bosscoder School of Technology. Owned leadership &amp; UI/UX.</p>
+            <span class="ach-proof-cue">View Certificate ↗</span>
+          </button>
 
-          <div class="ach reveal" style="--d:70ms">
+          <button type="button" class="ach reveal" style="--d:70ms" data-cert="techashy">
             <div class="ach-top">
               <div class="ach-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg></div>
               <span class="ach-year">2026</span>
             </div>
             <h3>Team Leader — Techashy 2.0, IIIT Kottayam</h3>
-            <p>Led Team ASTRA building ASTRA-I, an AI-powered video analytics platform.</p>
-          </div>
+            <p>Led Team Astra building ASTRA-I at IIIT Kottayam Hackathon (Unstop verified).</p>
+            <span class="ach-proof-cue">View Certificate ↗</span>
+          </button>
 
-          <div class="ach reveal" style="--d:140ms">
+          <button type="button" class="ach reveal" style="--d:140ms" data-cert="praxis">
             <div class="ach-top">
               <div class="ach-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg></div>
               <span class="ach-year">PM Case</span>
             </div>
             <h3>Praxis — IIT Patna × Gradient Learning</h3>
-            <p>Product Management Case Study Competition participant.</p>
-          </div>
+            <p>Team Hunter participant in Product Management Case Study Competition organised by IIT Patna.</p>
+            <span class="ach-proof-cue">View Certificate ↗</span>
+          </button>
 
-          <div class="ach reveal">
+          <button type="button" class="ach reveal" data-cert="claudecode">
             <div class="ach-top">
               <div class="ach-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg></div>
               <span class="ach-year">Anthropic</span>
             </div>
             <h3>Claude Code 101</h3>
             <p>Prompt design and optimization workflows for reliable AI-assisted engineering.</p>
-          </div>
+            <span class="ach-proof-cue">View Certificate ↗</span>
+          </button>
 
-          <div class="ach reveal" style="--d:70ms">
+          <button type="button" class="ach reveal" style="--d:70ms" data-cert="devforge">
             <div class="ach-top">
               <div class="ach-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
-              <span class="ach-year">2026</span>
-            </div>
-            <h3>DevForge Hackathon — Yugaantar '26</h3>
-            <p>Unstop certified hackathon builder.</p>
-          </div>
-
-          <div class="ach reveal" style="--d:140ms">
-            <div class="ach-top">
-              <div class="ach-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
               <span class="ach-year">Nov 2026</span>
             </div>
-            <h3>Hackday — Unstop</h3>
-            <p>Certificate of Participation — November 2026.</p>
-          </div>
+            <h3>DevForge Hackathon — Yugaantar '26</h3>
+            <p>Yugaantar 2026 at Scaler School of Technology, Bengaluru (26–27 Nov 2026).</p>
+            <span class="ach-proof-cue">View Certificate ↗</span>
+          </button>
+
+          <button type="button" class="ach reveal" style="--d:140ms" data-cert="hackday">
+            <div class="ach-top">
+              <div class="ach-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+              <span class="ach-year">Unstop</span>
+            </div>
+            <h3>Hackday — TrishulX</h3>
+            <p>Participated as Team Code Slayers — Unstop verified participation certificate.</p>
+            <span class="ach-proof-cue">View Certificate ↗</span>
+          </button>
         </div>
       </div>
     </section>
@@ -581,9 +586,14 @@
           </div>
 
           <div class="contact-socials">
-            <a href="https://www.linkedin.com/in/anurag-tiwari-2b1913427/" target="_blank" rel="noopener">LinkedIn</a>
-            <a href="https://github.com/Anurag-tiwaricodes" target="_blank" rel="noopener">GitHub</a>
-            <a href="https://instagram.com/anurag.tiwari1805" target="_blank" rel="noopener">Instagram (@anurag.tiwari1805)</a>
+            <a href="https://www.linkedin.com/in/anurag-tiwari-2b1913427/" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 20.4h-3.5v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.2 2.4 4.2 5.4v6.3zM5.4 7.4a2 2 0 1 1 0-4.1 2 2 0 0 1 0 4.1zM7.2 20.4H3.7V9h3.5v11.4z"/></svg>
+              <span>LinkedIn</span>
+            </a>
+            <a href="https://github.com/Anurag-tiwaricodes" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.9 10.9c.6.1.8-.2.8-.5v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.6.8.5A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg>
+              <span>GitHub</span>
+            </a>
           </div>
         </div>
       </div>
@@ -592,7 +602,6 @@
 
   <footer>
     <p>© <span id="year">2026</span> Anurag Tiwari · Bangalore, India</p>
-    <p class="hint">Try the Konami code (↑ ↑ ↓ ↓ ← → ← → B A)</p>
   </footer>
 
   <dialog id="projectDialog" aria-labelledby="dialogTitle">
@@ -616,8 +625,8 @@
       <p>Open for <strong>frontend internships</strong>, <strong>hackathon builds</strong>, and <strong>open-source collaborations</strong>. Reach me directly below:</p>
       <div class="collab-quick-row">
         <button class="btn primary small" id="collabCopyEmailBtn" type="button">Copy anurag18.05tiwari@gmail.com</button>
-        <a class="btn ghost small" href="https://www.linkedin.com/in/anurag-tiwari-2b1913427/" target="_blank" rel="noopener">LinkedIn ↗</a>
-        <a class="btn ghost small" href="https://github.com/Anurag-tiwaricodes" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn ghost small" href="https://www.linkedin.com/in/anurag-tiwari-2b1913427/" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 20.4h-3.5v-5.6c0-1.3 0-3-1.9-3s-2.1 1.4-2.1 2.9v5.7H9.4V9h3.4v1.6c.5-.9 1.6-1.9 3.4-1.9 3.6 0 4.2 2.4 4.2 5.4v6.3zM5.4 7.4a2 2 0 1 1 0-4.1 2 2 0 0 1 0 4.1zM7.2 20.4H3.7V9h3.5v11.4z"/></svg> LinkedIn ↗</a>
+        <a class="btn ghost small" href="https://github.com/Anurag-tiwaricodes" target="_blank" rel="noopener"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.9 10.9c.6.1.8-.2.8-.5v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.6.2 2.8.1 3.1.7.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.2c0 .3.2.6.8.5A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg> GitHub ↗</a>
         <a class="btn ghost small" href="resume.pdf" target="_blank" rel="noopener">Resume PDF ↗</a>
       </div>
       <form class="collab-form" id="collabForm">
@@ -659,14 +668,34 @@
     </div>
   </dialog>
 
+  <dialog id="skillDialog" aria-labelledby="skillDialogTitle">
+    <div class="dialog-head">
+      <h2 id="skillDialogTitle"></h2>
+      <button class="icon-btn" id="closeSkillDialog" type="button" aria-label="Close skill breakdown">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body" id="skillDialogBody"></div>
+  </dialog>
+
+  <dialog id="certDialog" class="memory-dialog" aria-labelledby="certDialogTitle">
+    <div class="dialog-head">
+      <h2 id="certDialogTitle"></h2>
+      <button class="icon-btn" id="closeCertDialog" type="button" aria-label="Close certificate preview">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="dialog-body" id="certDialogBody"></div>
+  </dialog>
+
   <button id="toTop" type="button" aria-label="Back to top">
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m18 15-6-6-6 6"/></svg>
   </button>
-  <canvas id="confetti"></canvas>
   <div id="toast" role="status" aria-live="polite"></div>
 
   <script defer src="src/config/studioProjects.js"></script>
   <script defer src="src/audio/SoundManager.js"></script>
+  <script defer src="src/components/CinematicIntro.js"></script>
   <script defer src="src/components/VenomCursor.js"></script>
   <script defer src="src/components/ParticlePortrait.js"></script>
   <script defer src="src/components/VenomButton.js"></script>

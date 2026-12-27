@@ -258,9 +258,12 @@
         prevY = node.y;
       }
 
-      // Tendrils connecting cursor orb <-> Hero Name letters
+      // Tendrils connecting cursor orb <-> Hero Name letters (Obsidian in light mode, crisp Chrome-White in dark mode)
+      const isDark = document.documentElement.dataset.theme === 'dark';
+      const venomFill = isDark ? '#f8fafc' : '#06070c';
+      const sheenFill = isDark ? 'rgba(99, 102, 241, 0.55)' : 'rgba(255, 255, 255, 0.55)';
       const reachLimit = this.config.maxReach;
-      ctx.fillStyle = '#06070c';
+      ctx.fillStyle = venomFill;
 
       for (let i = 0; i < this.letterNodes.length; i++) {
         const letter = this.letterNodes[i];
@@ -327,10 +330,10 @@
         ctx.arc(this.cursorOrb.x, this.cursorOrb.y, radiusBoost, 0, Math.PI * 2);
         ctx.fill();
 
-        // Crisp liquid specular dot (rendered sharp on top of matte obsidian drop)
+        // Crisp liquid specular dot (rendered sharp on top of symbiote drop)
         ctx.beginPath();
         ctx.arc(this.cursorOrb.x - radiusBoost * 0.3, this.cursorOrb.y - radiusBoost * 0.3, 2.2, 0, Math.PI * 2);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+        ctx.fillStyle = sheenFill;
         ctx.fill();
       }
 
